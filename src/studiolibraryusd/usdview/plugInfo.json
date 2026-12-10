@@ -1,0 +1,10 @@
+{
+  "Plugins": [{
+    "Type": "python", "Name": "studioLibraryUsdview", "Root": ".",
+    "LibraryPath": "", "ResourcePath": ".",
+    "Info": {"Types": {"studioLibraryUsdview.StudioLibraryContainer": {
+      "bases": ["pxr.Usdviewq.plugin.PluginContainer"],
+      "displayName": "Studio Library"
+    }}}
+  }]
+}
