@@ -376,6 +376,10 @@ class UsdAnimItem(UsdBaseItem):
     ICON_PATH = os.path.join(_ICONS, "animation.png")
     DATA_FILE = "anim.usda"
 
+    def imageSequencePath(self):
+        """The preview frames, as Maya animation items keep them."""
+        return self.path() + "/sequence"
+
     def loadSchema(self):
         schema = UsdBaseItem.loadSchema(self)
         info = self.info()

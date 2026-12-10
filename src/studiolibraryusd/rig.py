@@ -701,34 +701,6 @@ def _shiftedSpline(spline, offset):
     return out
 
 
-def _mergeSpline(attr, spline, start, end, replace):
-    """
-    The spline to author on `attr`: its current curve with the knots in
-    [start, end] removed (when `replace`), plus `spline`'s knots.
-    """
-    if _hasSpline(attr):
-        merged = Ts.Spline(attr.GetSpline())
-        if replace:
-            for t in list(merged.GetKnots()):
-                if start <= t <= end:
-                    merged.RemoveKnot(t)
-        knots = spline.GetKnots()
-        for t in knots:
-            merged.SetKnot(knots[t])
-        return merged
-    return spline
-
-
-def _promote(attr):
-    """Pull keys from a weaker layer into the edit target first."""
-    model = avarModel()
-    if model is not None:
-        try:
-            model.PromoteAnimationToEditTarget(attr)
-        except Exception as error:
-            logger.debug("Promotion failed for %s: %s", attr.GetPath(), error)
-
-
 def loadAnim(stage, path, startFrame=None, selection=None,
              selectionOnly=False, replace=True, undoStack=None):
     """
@@ -754,19 +726,32 @@ def loadAnim(stage, path, startFrame=None, selection=None,
     if not pairs:
         return result
 
-    attrs = [a for _, a in pairs]
-    with _UndoScope(stage, attrs, undoStack, "Load Animation"):
-        # Promotion copies keys, and the merge below reads them back, so
-        # each channel is promoted and written before the next is read.
-        for channel, attr in pairs:
-            _promote(attr)
-            _applyAnimChannel(channel, attr, offset, dstStart, dstEnd,
+    # Every read first, then every write in one change block: one notice
+    # for the whole load, so a live rig re-evaluates once, not once per
+    # channel. Each plan starts from the channel's COMPOSED animation, so
+    # keys in a weaker layer are carried into the edit target rather than
+    # hidden by the new ones.
+    plans = [_planAnimChannel(channel, attr, offset, dstStart, dstEnd,
                               replace)
-            result.written += 1
+             for channel, attr in pairs]
+    attrs = [a for _, a in pairs]
+    with _UndoScope(stage, attrs, undoStack, "Load Animation"), \
+            Sdf.ChangeBlock():
+        for writes in plans:
+            for write in writes:
+                write()
+            if writes:
+                result.written += 1
     return result
 
 
-def _applyAnimChannel(channel, attr, offset, dstStart, dstEnd, replace):
+def _composedSamples(attr):
+    return dict((t, attr.Get(Usd.TimeCode(t)))
+                for t in attr.GetTimeSamples())
+
+
+def _planAnimChannel(channel, attr, offset, dstStart, dstEnd, replace):
+    """The writes that load one channel, with all reads done now."""
     canSpline = (
         Ts is not None
         and attr.GetVariability() != Sdf.VariabilityUniform
@@ -774,29 +759,49 @@ def _applyAnimChannel(channel, attr, offset, dstStart, dstEnd, replace):
         and attr.GetNumTimeSamples() == 0
     )
 
+    def clipped(spline):
+        if replace:
+            for t in list(spline.GetKnots()):
+                if dstStart <= t <= dstEnd:
+                    spline.RemoveKnot(t)
+        return spline
+
+    def sampleWrites(new):
+        existing = _composedSamples(attr)
+        cleared = []
+        if replace:
+            cleared = [t for t in existing if dstStart <= t <= dstEnd]
+            for t in cleared:
+                del existing[t]
+        existing.update(new)
+        writes = [lambda t=t: attr.ClearAtTime(Usd.TimeCode(t))
+                  for t in cleared]
+        writes += [lambda t=t, v=v: attr.Set(v, Usd.TimeCode(t))
+                   for t, v in sorted(existing.items()) if v is not None]
+        return writes
+
     if not channel.animated:
         value = channel.default
         if value is None:
-            return
-        if _hasSpline(attr) and canSpline:
-            spline = Ts.Spline(attr.GetSpline())
-            if replace:
-                for t in list(spline.GetKnots()):
-                    if dstStart <= t <= dstEnd:
-                        spline.RemoveKnot(t)
+            return []
+        if canSpline and _hasSpline(attr):
+            spline = clipped(Ts.Spline(attr.GetSpline()))
             spline.SetKnot(Ts.Knot(
                 spline.GetValueTypeName(), time=dstStart, value=value))
-            attr.SetSpline(spline)
-        elif attr.GetNumTimeSamples():
-            attr.Set(value, Usd.TimeCode(dstStart))
-        else:
-            attr.Set(value)
-        return
+            return [lambda: attr.SetSpline(spline)]
+        if attr.GetNumTimeSamples():
+            return sampleWrites({dstStart: value})
+        return [lambda: attr.Set(value)]
 
     if channel.spline is not None and canSpline:
         spline = _shiftedSpline(channel.spline, offset)
-        attr.SetSpline(_mergeSpline(attr, spline, dstStart, dstEnd, replace))
-        return
+        if _hasSpline(attr):
+            merged = clipped(Ts.Spline(attr.GetSpline()))
+            knots = spline.GetKnots()
+            for t in knots:
+                merged.SetKnot(knots[t])
+            spline = merged
+        return [lambda: attr.SetSpline(spline)]
 
     # Time samples: from the file, or sampled from a stored spline when
     # the target cannot hold one.
@@ -808,13 +813,7 @@ def _applyAnimChannel(channel, attr, offset, dstStart, dstEnd, replace):
         samples = [(t, channel.spline.Eval(t)) for t in times]
     else:
         samples = channel.samples
-
-    if replace:
-        for t in attr.GetTimeSamplesInInterval(Gf.Interval(dstStart, dstEnd)):
-            attr.ClearAtTime(Usd.TimeCode(t))
-    for t, value in samples:
-        if value is not None:
-            attr.Set(value, Usd.TimeCode(t + offset))
+    return sampleWrites(dict((t + offset, v) for t, v in samples))
 
 
 # ---------------------------------------------------------------------------

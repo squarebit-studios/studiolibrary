@@ -63,6 +63,22 @@ Writes go to the stage's edit target through usdRig's own write path (so
 keys in a weaker layer are carried along rather than hidden), and every
 load is one entry on usdRig's undo stack: Ctrl+Z undoes it.
 
+## Converting Maya animation
+
+`mayaconvert` turns a Maya Studio Library animation (`.anim`: `pose.json`
+and `animation.ma`) into a USD Animation item for a usdRig rig, without
+Maya:
+
+```
+python -m studiolibraryusd.mayaconvert path/to/walk.anim usdRig/examples/biped/Biped_stack.usda --out path/to/library
+```
+
+Curves become splines with Maya's tangents (exact for keys with stored
+tangents; AutoEase where Maya stored none). Controls match by name after
+the renames in `NAME_RULES` (the TRS masters, the 1-based bend controls)
+and attributes by name or `ATTRIBUTE_RULES`. What has no counterpart on
+the rig is listed in the item's `conversion.txt`.
+
 ## Tests
 
 With usdRig's environment sourced (`usdRig/bin/_env.sh`) and
