@@ -20,10 +20,12 @@ from studiovendor.Qt import QtWidgets
 import studioqt
 import studiolibrary.widgets
 
+# maya.cmds first: outside Maya, mutils is then never imported (its
+# modules print a traceback when Maya is missing).
 try:
+    import maya.cmds
     import mutils
     import mutils.gui
-    import maya.cmds
 except ImportError as error:
     print(error)
 
@@ -45,7 +47,7 @@ class BaseSaveWidget(QtWidgets.QWidget):
         self.setObjectName("studioLibraryBaseSaveWidget")
         self.setWindowTitle("Save Item")
 
-        studioqt.loadUi(self)
+        self.loadUi()
 
         self._item = item
         self._scriptJob = None
@@ -66,6 +68,10 @@ class BaseSaveWidget(QtWidgets.QWidget):
         self.createSequenceWidget()
         self.updateThumbnailSize()
         self.setItem(item)
+
+    def loadUi(self):
+        """Load the .ui file of this class, also for subclasses."""
+        studioqt.loadUi(self, cls=BaseSaveWidget)
 
     def showMenu(self):
         """

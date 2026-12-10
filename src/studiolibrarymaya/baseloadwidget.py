@@ -21,10 +21,12 @@ import studioqt
 import studiolibrary
 import studiolibrary.widgets
 
+# maya.cmds first: outside Maya, mutils is then never imported (its
+# modules print a traceback when Maya is missing).
 try:
+    import maya.cmds
     import mutils
     import mutils.gui
-    import maya.cmds
 except ImportError as error:
     print(error)
 
