@@ -1,4 +1,5 @@
 # Copyright 2020 by Kurt Rathjen. All Rights Reserved.
+# Modified by Squarebit Studios. See SQUAREBIT_CHANGELOG.md at the repository root.
 #
 # This library is free software: you can redistribute it and/or modify it 
 # under the terms of the GNU Lesser General Public License as published by 
@@ -59,7 +60,7 @@ class AnimItem(baseitem.BaseItem):
         """
         schema = super(AnimItem, self).loadSchema()
 
-        anim = mutils.Animation.fromPath(self.path())
+        anim = mutils.Animation.fromPath(self.transferPath())
 
         startFrame = anim.startFrame() or 0
         endFrame = anim.endFrame() or 0
@@ -113,7 +114,7 @@ class AnimItem(baseitem.BaseItem):
 
         :type kwargs: dict
         """
-        anim = mutils.Animation.fromPath(self.path())
+        anim = mutils.Animation.fromPath(self.transferPath())
         anim.load(
             objects=kwargs.get("objects"),
             namespaces=kwargs.get("namespaces"),
@@ -272,7 +273,7 @@ class AnimItem(baseitem.BaseItem):
         # Save the animation to the given path location on disc
         mutils.saveAnim(
             objects,
-            self.path(),
+            self.transferPath(),
             time=kwargs.get("frameRange"),
             fileType=kwargs.get("fileType"),
             iconPath=kwargs.get("thumbnail"),

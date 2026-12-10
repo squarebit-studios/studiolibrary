@@ -1,4 +1,4 @@
-# Copyright 2020 by Kurt Rathjen. All Rights Reserved.
+# Copyright 2026 by Squarebit Studios. All Rights Reserved.
 #
 # This library is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Lesser General Public License as published by
@@ -10,8 +10,9 @@
 # You should have received a copy of the GNU Lesser General Public
 # License along with this library. If not, see <http://www.gnu.org/licenses/>.
 """
-Convert a Maya Studio Library animation (.anim folder: pose.json +
-animation.ma) into a USD Animation item for a usdRig rig.
+Convert a Maya Studio Library pose or animation into a USD item for a
+usdRig rig: a .pose folder (pose.json) becomes a USD Pose, an .anim
+folder (pose.json + animation.ma) a USD Animation.
 
 No Maya needed: the anim curves are read straight from the Maya ASCII
 file and written as Ts splines. Unweighted Maya curves are Hermite
@@ -25,8 +26,11 @@ after the renames in NAME_RULES; attributes onto the control's pose
 channels (see ATTRIBUTE_RULES). Whatever cannot be matched is listed in
 the report rather than guessed.
 
-    python -m studiolibraryusd.mayaconvert SRC.anim TARGET_STAGE.usda
-        [--out LIBRARY_FOLDER] [--name NAME]
+    python -m studiolibraryusd.mayaconvert SRC TARGET_STAGE.usda
+        [--out LIBRARY_FOLDER] [--name NAME] [--item ITEM_FOLDER]
+
+Studio Library in Maya runs this when it saves a USD Pose or USD
+Animation (studiolibrarymaya.usditems, via studiolibraryusd.export).
 """
 
 import argparse
@@ -358,36 +362,63 @@ class Report(object):
         return "\n".join(lines)
 
 
+def controlName(objectName):
+    """The bare control name of a Maya object: no DAG path, no namespace."""
+    return objectName.split("|")[-1].split(":")[-1]
+
+
+def isAnimation(src):
+    return os.path.exists(os.path.join(src, "animation.ma"))
+
+
 def convert(src, targetStage, libraryFolder, name=None):
     """
-    Convert the Maya .anim folder `src` into `libraryFolder`/NAME.usdanim.
+    Convert the Maya .pose or .anim folder `src` into `libraryFolder`
+    as NAME.usdpose or NAME.usdanim, replacing any item of that name.
 
     :rtype: (str, Report)  the item path and what was converted
+    """
+    name = name or os.path.splitext(os.path.basename(src.rstrip("/\\")))[0]
+    ext = ".usdanim" if isAnimation(src) else ".usdpose"
+    itemPath = os.path.join(libraryFolder, name + ext)
+    if os.path.isdir(itemPath):
+        shutil.rmtree(itemPath)
+    return itemPath, convertItem(src, targetStage, itemPath)
+
+
+def convertItem(src, targetStage, itemPath, metadata=None):
+    """
+    Write the USD data for the Maya .pose or .anim folder `src` into the
+    item folder `itemPath` (created if needed). Files already in the item
+    folder, such as a thumbnail, are kept.
+
+    :type metadata: dict or None  overrides for the stored item metadata
+    :rtype: Report
     """
     with open(os.path.join(src, "pose.json")) as handle:
         data = json.load(handle)
     meta = data.get("metadata", {})
-    fps = FPS.get(meta.get("timeUnit", "film"), 24.0)
-    curves = readMayaCurves(os.path.join(src, "animation.ma"), fps)
+    animation = isAnimation(src)
 
-    start = float(meta.get("startFrame", 0))
-    end = float(meta.get("endFrame", start))
+    curves = {}
+    if animation:
+        fps = FPS.get(meta.get("timeUnit", "film"), 24.0)
+        curves = readMayaCurves(os.path.join(src, "animation.ma"), fps)
 
     target = Target(targetStage)
     report = Report()
 
-    name = name or os.path.splitext(os.path.basename(src.rstrip("/\\")))[0]
-    itemPath = os.path.join(libraryFolder, name + ".usdanim")
-    if os.path.isdir(itemPath):
-        shutil.rmtree(itemPath)
-    os.makedirs(itemPath)
-    layerPath = os.path.join(itemPath, "anim.usda")
+    if not os.path.isdir(itemPath):
+        os.makedirs(itemPath)
+    layerPath = os.path.join(itemPath,
+                             "anim.usda" if animation else "pose.usda")
+    if os.path.exists(layerPath):
+        os.remove(layerPath)
     layer = Sdf.Layer.CreateNew(layerPath)
     stage = Usd.Stage.Open(layer)
 
     for objectName, objectData in sorted(data.get("objects", {}).items()):
-        control = objectName.split(":")[-1]
-        animatedAttrs = 0
+        control = controlName(objectName)
         for attrName, attrData in sorted(objectData.get("attrs", {}).items()):
             if attrName in IGNORED_ATTRIBUTES:
                 continue
@@ -421,40 +452,52 @@ def convert(src, targetStage, libraryFolder, name=None):
                     report.animatedChannels += 1
             else:
                 value = attrData.get("value")
-                if value is None:
+                if value is None or isinstance(value, (list, dict)):
                     continue
                 dst.Set(pyType(value))
             report.channels += 1
             report.controls.add(prim.GetName())
 
-    rig._writeMetadata(layer, {
-        "type": rig.ITEM_TYPE_ANIM,
-        "startFrame": start,
-        "endFrame": end,
-        "baked": False,
+    source = os.path.basename(src.rstrip("/\\"))
+    info = {
         "roots": [target.root.GetName()],
         "sourceRoots": [str(target.root.GetPath())],
         "controlCount": len(report.controls),
         "channelCount": report.channels,
         "owner": meta.get("user", ""),
-        "comment": "Converted from Maya: %s" % os.path.basename(
-            src.rstrip("/\\")),
+        "comment": meta.get("description") or
+        "Converted from Maya: %s" % source,
         "source": os.path.abspath(src),
-    })
+        "sourceApplication": "maya",
+    }
+    if animation:
+        start = float(meta.get("startFrame", 0))
+        info.update({
+            "type": rig.ITEM_TYPE_ANIM,
+            "startFrame": start,
+            "endFrame": float(meta.get("endFrame", start)),
+            "baked": False,
+        })
+    else:
+        info.update({"type": rig.ITEM_TYPE_POSE})
+    info.update(metadata or {})
+    rig._writeMetadata(layer, info)
     layer.Save()
 
     for extra in ("thumbnail.jpg", "thumbnail.png"):
-        if os.path.exists(os.path.join(src, extra)):
-            shutil.copyfile(os.path.join(src, extra),
-                            os.path.join(itemPath, extra))
+        srcFile = os.path.join(src, extra)
+        if os.path.exists(srcFile) and not os.path.exists(
+                os.path.join(itemPath, extra)):
+            shutil.copyfile(srcFile, os.path.join(itemPath, extra))
             break
-    if os.path.isdir(os.path.join(src, "sequence")):
-        shutil.copytree(os.path.join(src, "sequence"),
-                        os.path.join(itemPath, "sequence"))
+    sequence = os.path.join(src, "sequence")
+    if os.path.isdir(sequence) and not os.path.isdir(
+            os.path.join(itemPath, "sequence")):
+        shutil.copytree(sequence, os.path.join(itemPath, "sequence"))
 
     with open(os.path.join(itemPath, "conversion.txt"), "w") as handle:
         handle.write(report.text() + "\n")
-    return itemPath, report
+    return report
 
 
 def _writeAnimation(attr, curve, pyType):
@@ -470,15 +513,31 @@ def _writeAnimation(attr, curve, pyType):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("src", help="the Maya Studio Library .anim folder")
+    parser.add_argument("src",
+                        help="the Maya Studio Library .pose or .anim folder")
     parser.add_argument("target", help="a stage with the usdRig rig")
     parser.add_argument("--out", default=".",
                         help="the Studio Library folder to write into")
     parser.add_argument("--name", help="item name (default: the source's)")
+    parser.add_argument("--item",
+                        help="write into this item folder instead of "
+                             "--out/NAME, keeping files already there")
+    parser.add_argument("--metadata",
+                        help="a JSON file of item metadata overrides")
     args = parser.parse_args(argv)
 
     stage = Usd.Stage.Open(args.target)
-    path, report = convert(args.src, stage, args.out, name=args.name)
+    if stage is None:
+        parser.error("cannot open the target stage: %s" % args.target)
+    metadata = None
+    if args.metadata:
+        with open(args.metadata) as handle:
+            metadata = json.load(handle)
+    if args.item:
+        path = args.item
+        report = convertItem(args.src, stage, path, metadata=metadata)
+    else:
+        path, report = convert(args.src, stage, args.out, name=args.name)
     print(path)
     print(report.text())
 

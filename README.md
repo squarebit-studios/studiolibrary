@@ -56,6 +56,12 @@ We follow the below guides for...
 The Studio Library is free to use in production under the GNU Lesser General Public License v3.0.
 For more information please click [here](LICENSE.md).
 
+This is Squarebit Studios' modified version of Studio Library. It adds
+Studio Library for USD (`src/studiolibraryusd`, for usdRig) and USD export
+from Maya. Every change from the original is listed in
+[SQUAREBIT_CHANGELOG.md](SQUAREBIT_CHANGELOG.md). The changes are under the
+same license.
+
 
 ## Support
 

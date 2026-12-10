@@ -1,4 +1,5 @@
 // This is the default config file and should NOT be changed.
+// Modified by Squarebit Studios. See SQUAREBIT_CHANGELOG.md at the repository root.
 //
 // There are two ways to create a custom config.
 //
@@ -54,6 +55,9 @@
     // "studiolibrarymaya.mayafileitem.MayaFileItem",
     "studiolibrarymaya.poseitem.PoseItem",
     "studiolibrarymaya.animitem.AnimItem",
+    // USD Pose and USD Animation for usdRig (studiolibrarymaya/usditems.py)
+    "studiolibrarymaya.usditems.UsdPoseItem",
+    "studiolibrarymaya.usditems.UsdAnimItem",
     "studiolibrarymaya.mirroritem.MirrorItem",
     "studiolibrarymaya.setsitem.SetsItem",
     "studiolibrary.folderitem.FolderItem"

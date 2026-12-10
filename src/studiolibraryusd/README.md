@@ -63,29 +63,50 @@ Writes go to the stage's edit target through usdRig's own write path (so
 keys in a weaker layer are carried along rather than hidden), and every
 load is one entry on usdRig's undo stack: Ctrl+Z undoes it.
 
-## Converting Maya animation
+## Saving USD from Maya
 
-`mayaconvert` turns a Maya Studio Library animation (`.anim`: `pose.json`
-and `animation.ma`) into a USD Animation item for a usdRig rig, without
-Maya:
+Studio Library in Maya has **USD Pose** and **USD Animation** in its **+**
+menu (`studiolibrarymaya/usditems.py`). Select the rig's controls and save
+as you would a Maya pose or animation. The item is written in the Maya
+format first, then converted into the same `.usdpose` / `.usdanim` item
+usdRig saves, for the **Target rig** chosen in the save panel (default:
+`$STUDIO_LIBRARY_USD_TARGET`, else usdRig's biped). The Maya data stays in
+the item's `maya/` folder, so Maya can load the item back; usdRig reads
+only the `.usda`. Items saved in usdRig have no Maya data and are listed
+in Maya, but load only in usdRig.
+
+The conversion needs USD with splines and tangent algorithms, plus usdRig's
+RigExec schemas, which define the rig's channels. Maya's own USD has no
+RigExec schemas, so Maya runs the conversion in usdRig's Python, through
+`studiolibraryusd/bin/usdpython.bat` (or `usdpython.sh`). It finds usdRig
+at `%USDRIG_ROOT%`, else beside this checkout. Set
+`STUDIO_LIBRARY_USD_PYTHON` to use another Python. When the running
+application's USD has both, the conversion runs in-process
+(`studiolibraryusd/export.py`).
+
+## Converting Maya items
+
+`mayaconvert` turns a Maya Studio Library pose (`.pose`: `pose.json`) or
+animation (`.anim`: `pose.json` and `animation.ma`) into a USD Pose or USD
+Animation for a usdRig rig, without Maya:
 
 ```
 python -m studiolibraryusd.mayaconvert path/to/walk.anim usdRig/examples/biped/Biped_stack.usda --out path/to/library
 ```
 
 Curves become splines with Maya's tangents (exact for keys with stored
-tangents; AutoEase where Maya stored none). Controls match by name after
-the renames in `NAME_RULES` (the TRS masters, the 1-based bend controls)
-and attributes by name or `ATTRIBUTE_RULES`. What has no counterpart on
-the rig is listed in the item's `conversion.txt`.
+tangents; AutoEase where Maya stored none). Controls match by name, without
+namespace or DAG path, after the renames in `NAME_RULES` (the TRS
+masters, the 1-based bend controls). Attributes match by name or by
+`ATTRIBUTE_RULES`. What has no counterpart on the rig is listed in the
+item's `conversion.txt`.
 
 ## Tests
 
-With usdRig's environment sourced (`usdRig/bin/_env.sh`) and
-`studiolibrary/src` on `PYTHONPATH`:
+With usdRig's Python:
 
 ```
-python -m unittest discover -s src/studiolibraryusd/tests -t src
+src/studiolibraryusd/bin/usdpython.bat -m unittest discover -s src/studiolibraryusd/tests -t src
 ```
 
 The end-to-end check runs inside usdview:
