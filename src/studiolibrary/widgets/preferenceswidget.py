@@ -154,8 +154,13 @@ class PreferenceRow(QtWidgets.QFrame):
         self.about.setTextFormat(QtCore.Qt.RichText)
         self.mark([])
         self.about.setWordWrap(True)
+        self.error = QtWidgets.QLabel(self)
+        self.error.setObjectName("error")
+        self.error.setWordWrap(True)
+        self.error.setVisible(False)
         text.addWidget(self.title)
         text.addWidget(self.about)
+        text.addWidget(self.error)
         layout.addLayout(text, 1)
 
         self.editor = self._makeEditor()
@@ -257,6 +262,11 @@ class PreferenceRow(QtWidgets.QFrame):
     def _changed(self, value):
         self._dialog.setValue(self.pref, value)
 
+    def showError(self, text):
+        """Say why a value was not set, under the description."""
+        self.error.setText(text or "")
+        self.error.setVisible(bool(text))
+
     def _reset(self):
         self._dialog.reset(self.pref)
 
@@ -287,12 +297,23 @@ class PreferencesWidget(QtWidgets.QDialog):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        top = QtWidgets.QHBoxLayout()
-        top.setContentsMargins(12, 12, 12, 8)
+        top = QtWidgets.QVBoxLayout()
+        top.setContentsMargins(12, 10, 12, 8)
+        top.setSpacing(8)
+        self.intro = QtWidgets.QLabel(
+            "Changes are made straight away. They are kept in %s."
+            % _settingsFolder(), self)
+        self.intro.setObjectName("intro")
+        self.intro.setWordWrap(True)
+        self.intro.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)
+        top.addWidget(self.intro)
         self.search = QtWidgets.QLineEdit(self)
         self.search.setObjectName("searchEdit")
         self.search.setPlaceholderText("Search preferences")
         self.search.setClearButtonEnabled(True)
+        self.search.setToolTip("Finds a preference by its name or what it "
+                               "does. Searches once typing stops, or on "
+                               "Enter.")
         top.addWidget(self.search)
         layout.addLayout(top)
 
@@ -322,8 +343,8 @@ class PreferencesWidget(QtWidgets.QDialog):
         bottom.setContentsMargins(12, 8, 12, 12)
         bottom.addStretch(1)
         close = QtWidgets.QPushButton("Close", self)
-        close.setObjectName("acceptButton")
-        close.setDefault(True)
+        close.setObjectName("closeButton")
+        close.setAutoDefault(False)
         close.clicked.connect(self.accept)
         bottom.addWidget(close)
         layout.addLayout(bottom)
@@ -333,6 +354,8 @@ class PreferencesWidget(QtWidgets.QDialog):
         self._timer.setInterval(SEARCH_DELAY_MS)
         self._timer.timeout.connect(self._applyFilter)
         self.search.textChanged.connect(lambda _: self._timer.start())
+        self.search.returnPressed.connect(self._searchNow)
+        self._sectionBefore = None
 
         self.fill()
         self.sections.currentRowChanged.connect(self._showSection)
@@ -382,13 +405,29 @@ class PreferencesWidget(QtWidgets.QDialog):
         return preferences.isDefault(pref.key, self._window)
 
     def setValue(self, pref, value):
+        row = self._row(pref)
         try:
             preferences.setValue(pref.key, value, self._window)
+        except preferences.InvalidValue as error:
+            # Leave the field as typed, so it can be corrected.
+            if row:
+                row.showError(str(error))
+            return
         except Exception as error:
             logger.exception(error)
-            QtWidgets.QMessageBox.warning(self, "Preferences", str(error))
+            if row:
+                row.showError(str(error))
+            return
+        if row:
+            row.showError("")
         self._saveWindowSettings(pref)
         self._refresh()
+
+    def _row(self, pref):
+        for row in self._rows:
+            if row.pref.key == pref.key:
+                return row
+        return None
 
     def reset(self, pref):
         preferences.reset(pref.key, self._window)
@@ -396,6 +435,13 @@ class PreferencesWidget(QtWidgets.QDialog):
         self._refresh()
 
     def run(self, pref):
+        if pref.confirm:
+            answer = QtWidgets.QMessageBox.question(
+                self, pref.label, pref.confirm,
+                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.Cancel,
+                QtWidgets.QMessageBox.Cancel)
+            if answer != QtWidgets.QMessageBox.Yes:
+                return
         try:
             preferences.setValue(pref.key, None, self._window)
         except Exception as error:
@@ -414,15 +460,30 @@ class PreferencesWidget(QtWidgets.QDialog):
         for row in self._rows:
             row.showValue()
 
+    def changeEvent(self, event):
+        # Settings can also change from the window's menus: show them
+        # again whenever this window comes back to the front.
+        if event.type() == QtCore.QEvent.ActivationChange and \
+                self.isActiveWindow():
+            self._refresh()
+        QtWidgets.QDialog.changeEvent(self, event)
+
     def _preferenceChanged(self, key, value):
         self._refresh()
 
     # -- sections and search -------------------------------------------------
 
     def _showSection(self, index):
-        if self.search.text().strip():
+        """The chosen section alone, or, while searching, scroll to its
+        part of what was found."""
+        if index < 0:
             return
-        name = self.sections.item(index).text() if index >= 0 else None
+        name = self.sections.item(index).text()
+        if self._searching():
+            widget = self._sectionWidgets.get(name)
+            if widget is not None and not widget.isHidden():
+                self.scroll.verticalScrollBar().setValue(widget.y())
+            return
         for section, widget in self._sectionWidgets.items():
             widget.setVisible(section == name)
         self.scroll.verticalScrollBar().setValue(0)
@@ -434,6 +495,13 @@ class PreferencesWidget(QtWidgets.QDialog):
                 return True
         return False
 
+    def _searching(self):
+        return bool(self.search.text().strip())
+
+    def _searchNow(self):
+        self._timer.stop()
+        self._applyFilter()
+
     def _applyFilter(self):
         text = self.search.text().strip().lower()
         words = text.split()
@@ -441,14 +509,25 @@ class PreferencesWidget(QtWidgets.QDialog):
             for row in self._rows:
                 row.setVisible(True)
                 row.mark([])
+            for index in range(self.sections.count()):
+                item = self.sections.item(index)
+                item.setFlags(item.flags() | QtCore.Qt.ItemIsEnabled)
             self.noMatches.setVisible(False)
-            self.sections.setEnabled(True)
+            if self._sectionBefore is not None:
+                self.selectSection(self._sectionBefore)
+                self._sectionBefore = None
             self._showSection(self.sections.currentRow())
             return
 
-        self.sections.setEnabled(False)
+        if self._sectionBefore is None:
+            item = self.sections.currentItem()
+            self._sectionBefore = item.text() if item else None
+
         shown = 0
-        for section, widget in self._sectionWidgets.items():
+        for index in range(self.sections.count()):
+            item = self.sections.item(index)
+            section = item.text()
+            widget = self._sectionWidgets[section]
             count = 0
             for row in self._rows:
                 if row.pref.section != section:
@@ -458,19 +537,52 @@ class PreferencesWidget(QtWidgets.QDialog):
                 row.mark(words if visible else [])
                 count += visible
             widget.setVisible(count > 0)
+            # Sections with nothing found are dimmed and cannot be chosen.
+            if count:
+                item.setFlags(item.flags() | QtCore.Qt.ItemIsEnabled)
+            else:
+                item.setFlags(item.flags() & ~QtCore.Qt.ItemIsEnabled)
             shown += count
+        self.noMatches.setText('No preference matches "%s".' % text)
         self.noMatches.setVisible(shown == 0)
+        self.scroll.verticalScrollBar().setValue(0)
 
     def done(self, result):
         preferences.removeListener(self._preferenceChanged)
+        for key, dialog in list(_open.items()):
+            if dialog is self:
+                del _open[key]
         QtWidgets.QDialog.done(self, result)
 
 
+def _settingsFolder():
+    import os
+    try:
+        return os.path.dirname(preferences.path())
+    except Exception:
+        return "your Studio Library settings folder"
+
+
+_open = {}
+
+
 def showPreferences(libraryWindow=None, section=None):
-    """Show the Preferences window, on `section` when given."""
-    dialog = PreferencesWidget(libraryWindow=libraryWindow)
+    """
+    Show the Preferences window, on `section` when given. A window
+    already open for this library window is brought to the front.
+    """
+    dialog = _open.get(id(libraryWindow))
+    try:
+        alive = dialog is not None and dialog.isVisible()
+    except RuntimeError:  # deleted by Qt
+        alive = False
+    if not alive:
+        dialog = PreferencesWidget(libraryWindow=libraryWindow)
+        dialog.setAttribute(QtCore.Qt.WA_DeleteOnClose, True)
+        _open[id(libraryWindow)] = dialog
     if section:
         dialog.selectSection(section)
     dialog.show()
     dialog.raise_()
+    dialog.activateWindow()
     return dialog

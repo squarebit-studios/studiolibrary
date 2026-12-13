@@ -92,11 +92,11 @@ class LibraryWindow(QtWidgets.QWidget):
         "filterByMenu": {
             "Folder": False
         },
-        # Squarebit: the Modern look (widgets/themesmenu.py) by default.
+        # The Classic look's colors. With no "look" saved, the window opens
+        # in the default look, Modern (widgets/themesmenu.py).
         "theme": {
-            "look": "Modern",
-            "accentColor": "rgb(77, 155, 224)",
-            "backgroundColor": "rgb(36, 36, 36)",
+            "accentColor": "rgb(60, 160, 210)",
+            "backgroundColor": "rgb(50, 50, 60)",
         }
     }
 

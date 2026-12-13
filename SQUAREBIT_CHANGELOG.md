@@ -14,6 +14,30 @@ Add an entry here with every change.
 
 ## 2026-12-13
 
+### Changed
+- **Classic is exactly the original look:** the original stylesheet and
+  the original colors (accent rgb(60, 160, 210), background
+  rgb(50, 50, 60)). Each look keeps its own accent and background colors,
+  so switching back gives a look's colors as they were. Saved settings
+  from before there were looks are the Classic colors. The window's
+  default theme settings are the original ones again.
+- After an art and UX review of the Modern look and Preferences:
+  - Modern: the selected item uses the quieter accent; check boxes have a
+    visible box, filled with the accent when on; top bar icons are 20px; the
+    search field has a stronger border; number fields have chevron arrows
+    (new `resource/icons/chevron_up.svg`, `chevron_down.svg`).
+  - Preferences: a line saying changes apply straight away and where they
+    are kept; Close is a plain button; while searching, sections with
+    nothing found are dimmed and clicking a section scrolls to its results,
+    Enter searches at once, and clearing the search returns to the section
+    shown before; a library folder that does not exist is refused in its
+    row instead of being set; Reset Window Settings asks first; opening
+    Preferences again brings the open window to the front; values are
+    re-read when the window comes back to the front; the two "Size"
+    settings are now "Interface Size" and "Thumbnail Size".
+  - `src/studiolibrary/preferences.py`: preferences can have `confirm`
+    and `validate`.
+
 ### Added
 - **Modern look**, now the default, after nxt_editor's and the Squarebit
   tools': dark greys with one accent color, Roboto, rounded fields and

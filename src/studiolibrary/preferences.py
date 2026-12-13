@@ -48,9 +48,10 @@ BOOL, INT, FLOAT, TEXT, PATH, CHOICE, COLOR, ACTION = (
 Preference = namedtuple("Preference", (
     "key", "section", "label", "kind", "default", "description",
     "choices", "low", "high", "step", "get", "set", "keywords",
-    "fileFilter", "placeholder",
+    "fileFilter", "placeholder", "confirm", "validate",
 ))
-Preference.__new__.__defaults__ = ((), 0, 100, 1, None, None, "", None, "")
+Preference.__new__.__defaults__ = (
+    (), 0, 100, 1, None, None, "", None, "", "", None)
 
 FILE_NAME = "Preferences.json"
 
@@ -173,8 +174,15 @@ def value(key, window=None):
     return default(pref)
 
 
+class InvalidValue(ValueError):
+    """A value a preference's validate() refused."""
+
+
 def setValue(key, newValue, window=None):
-    """Set a preference and tell the listeners."""
+    """
+    Set a preference and tell the listeners. Raises InvalidValue, and
+    sets nothing, when the preference's validate() refuses the value.
+    """
     pref = get(key)
     if pref is None:
         raise KeyError("No preference %r" % key)
@@ -182,6 +190,10 @@ def setValue(key, newValue, window=None):
         pref.set(window)
         return
     newValue = coerce(pref, newValue)
+    if pref.validate is not None:
+        problem = pref.validate(newValue)
+        if problem:
+            raise InvalidValue(problem)
     if pref.set is not None:
         if window is not None:
             pref.set(window, newValue)
@@ -288,6 +300,12 @@ def _labels():
     return tuple((v, v[0].upper() + v[1:]) for v in LabelDisplayOption.values())
 
 
+def _existingFolder(value):
+    if not value or not os.path.isdir(value):
+        return "No such folder: %s" % (value or "(empty)")
+    return ""
+
+
 def _registerWindowPreferences():
     register(
         # Look ------------------------------------------------------------------
@@ -315,7 +333,7 @@ def _registerWindowPreferences():
             set=lambda w, v: _theme(w).setBackgroundColor(v),
             keywords="theme dark light"),
         Preference(
-            "scale", LOOK, "Size", CHOICE, "1.0",
+            "scale", LOOK, "Interface Size", CHOICE, "1.0",
             "How large text, icons and controls are drawn.",
             choices=_SCALES, get=_scale, set=_setScale,
             keywords="dpi scale zoom font"),
@@ -325,7 +343,8 @@ def _registerWindowPreferences():
             "path", LIBRARY, "Library Folder", PATH, "",
             "The folder this library shows.",
             get=lambda w: w.path(), set=lambda w, v: w.setPath(v),
-            fileFilter="", keywords="root location directory"),
+            fileFilter="", keywords="root location directory",
+            validate=_existingFolder),
         Preference(
             "recursiveSearch", LIBRARY, "Recursive Search", BOOL, True,
             "Searching looks in every folder under the selected one, not "
@@ -375,7 +394,7 @@ def _registerWindowPreferences():
 
         # Items -----------------------------------------------------------------
         Preference(
-            "itemSize", ITEMS, "Size", INT, 80,
+            "itemSize", ITEMS, "Thumbnail Size", INT, 80,
             "How large the item thumbnails are.",
             low=10, high=200,
             get=lambda w: int(w.itemsWidget().zoomAmount()),
@@ -418,7 +437,9 @@ def _registerWindowPreferences():
             "resetSettings", ADVANCED, "Reset Window Settings", ACTION, None,
             "Put the window's layout, look and view back as they were when "
             "Studio Library was first opened.",
-            set=lambda w: w.resetSettings(), keywords="defaults clear"),
+            set=lambda w: w.resetSettings(), keywords="defaults clear",
+            confirm="Put the window's layout, look and view back to their "
+                    "defaults?"),
     )
 
 

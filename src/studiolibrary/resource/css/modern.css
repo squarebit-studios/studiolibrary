@@ -57,7 +57,7 @@ MenuBarWidget QToolButton {
     max-width: 30px;
     border-radius: 6px;
     border: 1px solid transparent;
-    qproperty-iconSize: 22px;
+    qproperty-iconSize: 20px;
 }
 
 MenuBarWidget QToolButton:hover {
@@ -81,7 +81,7 @@ SearchWidget QLabel {
 
 SearchWidget {
     background-color: SL_INPUT;
-    border: 1px solid SL_BORDER;
+    border: 1px solid SL_BORDER_STRONG;
     border-radius: 6px;
     padding-left: 4px;
     margin: 4px 6px;
@@ -89,7 +89,7 @@ SearchWidget {
 }
 
 SearchWidget:hover {
-    border: 1px solid SL_BORDER_STRONG;
+    border: 1px solid SL_TEXT_FAINT;
 }
 
 SearchWidget[hasText=true] {
@@ -235,6 +235,41 @@ QPlainTextEdit:focus {
     border: 1px solid SL_ACCENT;
 }
 
+QSpinBox,
+QDoubleSpinBox {
+    padding-right: 18px;
+}
+
+QSpinBox::up-button,
+QSpinBox::down-button,
+QDoubleSpinBox::up-button,
+QDoubleSpinBox::down-button {
+    width: 16px;
+    border: 0px;
+    background-color: transparent;
+}
+
+QSpinBox::up-button:hover,
+QSpinBox::down-button:hover,
+QDoubleSpinBox::up-button:hover,
+QDoubleSpinBox::down-button:hover {
+    background-color: SL_HOVER;
+}
+
+QSpinBox::up-arrow,
+QDoubleSpinBox::up-arrow {
+    width: 10px;
+    height: 10px;
+    image: url("RESOURCE_DIRNAME/icons/chevron_up.svg");
+}
+
+QSpinBox::down-arrow,
+QDoubleSpinBox::down-arrow {
+    width: 10px;
+    height: 10px;
+    image: url("RESOURCE_DIRNAME/icons/chevron_down.svg");
+}
+
 QComboBox::drop-down {
     padding-top: 0px;
     padding-right: 4px;
@@ -252,6 +287,39 @@ QComboBox QAbstractItemView {
 
 QComboBox QAbstractItemView::item {
     min-height: 22px;
+}
+
+/* -- check boxes: a box you can see, filled with the accent when on ------ */
+
+QCheckBox::indicator {
+    width: 14px;
+    height: 14px;
+    border: 1px solid SL_BORDER_STRONG;
+    border-radius: 3px;
+    background-color: SL_INPUT;
+    image: none;
+}
+
+QCheckBox::indicator:hover {
+    border: 1px solid SL_TEXT_FAINT;
+}
+
+QCheckBox::indicator:checked {
+    border: 1px solid SL_ACCENT;
+    background-color: SL_ACCENT;
+    image: url("RESOURCE_DIRNAME/icons/check_box_checked_white.png");
+}
+
+QCheckBox::indicator:disabled {
+    border: 1px solid SL_BORDER;
+    background-color: SL_BASE;
+    image: none;
+}
+
+QCheckBox::indicator:checked:disabled {
+    border: 1px solid SL_BORDER_STRONG;
+    background-color: SL_BORDER_STRONG;
+    image: url("RESOURCE_DIRNAME/icons/check_box_checked_white.png");
 }
 
 /* -- lists and trees ------------------------------------------------------------ */
@@ -603,6 +671,19 @@ PreferencesWidget #sections::item {
 
 PreferencesWidget #sections::item:hover {
     background-color: SL_HOVER;
+}
+
+PreferencesWidget #sections::item:disabled {
+    color: SL_TEXT_FAINT;
+}
+
+PreferencesWidget #intro {
+    color: SL_TEXT_DIM;
+    background-color: transparent;
+}
+
+PreferenceRow #error {
+    color: rgb(224, 112, 112);
 }
 
 PreferencesWidget #sections::item:selected {

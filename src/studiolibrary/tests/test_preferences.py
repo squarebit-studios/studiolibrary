@@ -23,7 +23,7 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from studiovendor.Qt import QtWidgets  # noqa: E402
+from studiovendor.Qt import QtCore, QtWidgets  # noqa: E402
 
 APP = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
 
@@ -54,25 +54,43 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(theme.backgroundColor().rgb(),
                          Theme.MODERN_BACKGROUND_COLOR.rgb())
 
-    def test_switching_look_moves_default_colors_only(self):
+    def test_classic_is_the_original_look(self):
+        import studioqt
         theme = Theme()
         theme.setLook(Theme.LOOK_CLASSIC)
-        self.assertEqual(theme.accentColor().rgb(),
-                         Theme.DEFAULT_ACCENT_COLOR.rgb())
+        self.assertEqual(theme.accentColor().getRgb()[:3], (60, 160, 210))
+        self.assertEqual(theme.backgroundColor().getRgb()[:3], (50, 50, 60))
+        original = studiolibrary.resource.get("css", "default.css")
+        expected = studioqt.StyleSheet.format(
+            studioqt.StyleSheet.read(original), options=theme.options(),
+            dpi=theme.dpi())
+        self.assertEqual(theme.styleSheet(), expected)
+
+    def test_each_look_keeps_its_own_colors(self):
+        theme = Theme()
         theme.setAccentColor("rgb(200, 50, 50)")
+        theme.setLook(Theme.LOOK_CLASSIC)
+        self.assertEqual(theme.accentColor().getRgb()[:3], (60, 160, 210))
+        theme.setAccentColor("rgb(10, 200, 10)")
         theme.setLook(Theme.LOOK_MODERN)
         self.assertEqual(theme.accentColor().getRgb()[:3], (200, 50, 50))
-        self.assertEqual(theme.backgroundColor().rgb(),
-                         Theme.MODERN_BACKGROUND_COLOR.rgb())
 
-    def test_old_settings_get_the_modern_colors(self):
+        copy = Theme()
+        copy.setSettings(theme.settings())
+        self.assertEqual(copy.accentColor().getRgb()[:3], (200, 50, 50))
+        copy.setLook(Theme.LOOK_CLASSIC)
+        self.assertEqual(copy.accentColor().getRgb()[:3], (10, 200, 10))
+
+    def test_old_settings_are_the_classic_colors(self):
         theme = Theme()
-        theme.setSettings({"accentColor": "rgb(60, 160, 210)",
-                           "backgroundColor": "rgb(50, 50, 60)"})
+        theme.setSettings({"accentColor": "rgb(1, 2, 3)",
+                           "backgroundColor": "rgb(4, 5, 6)"})
         self.assertEqual(theme.look(), Theme.LOOK_MODERN)
         self.assertEqual(theme.backgroundColor().rgb(),
                          Theme.MODERN_BACKGROUND_COLOR.rgb())
-        self.assertEqual(theme.settings()["look"], Theme.LOOK_MODERN)
+        theme.setLook(Theme.LOOK_CLASSIC)
+        self.assertEqual(theme.accentColor().getRgb()[:3], (1, 2, 3))
+        self.assertEqual(theme.backgroundColor().getRgb()[:3], (4, 5, 6))
 
     def test_classic_is_kept(self):
         theme = Theme()
@@ -182,6 +200,44 @@ class WindowTests(_Temp):
         row.resetButton.click()
         self.assertEqual(self.window.theme().look(), "Modern")
         dialog.close()
+
+    def test_search_dims_sections_with_nothing_found(self):
+        dialog = PreferencesWidget(libraryWindow=self.window)
+        dialog.selectSection("Items")
+        dialog.search.setText("accent")
+        dialog._searchNow()
+        enabled = dict(
+            (dialog.sections.item(i).text(),
+             bool(dialog.sections.item(i).flags() & QtCore.Qt.ItemIsEnabled))
+            for i in range(dialog.sections.count()))
+        self.assertTrue(enabled["Look"])
+        self.assertFalse(enabled["Advanced"])
+        dialog.search.setText("")
+        dialog._searchNow()
+        self.assertEqual(dialog.sections.currentItem().text(), "Items")
+        self.assertTrue(all(
+            dialog.sections.item(i).flags() & QtCore.Qt.ItemIsEnabled
+            for i in range(dialog.sections.count())))
+        dialog.close()
+
+    def test_a_missing_library_folder_is_refused_in_its_row(self):
+        dialog = PreferencesWidget(libraryWindow=self.window)
+        before = self.window.path()
+        row = [r for r in dialog._rows if r.pref.key == "path"][0]
+        dialog.setValue(row.pref, os.path.join(self.tmp, "nope"))
+        self.assertEqual(self.window.path(), before)
+        self.assertFalse(row.error.isHidden())
+        self.assertIn("No such folder", row.error.text())
+        dialog.setValue(row.pref, self.library)
+        self.assertTrue(row.error.isHidden())
+        dialog.close()
+
+    def test_showing_twice_brings_back_the_same_window(self):
+        first = self.window.showPreferences()
+        second = self.window.showPreferences("Layout")
+        self.assertIs(first, second)
+        self.assertEqual(second.sections.currentItem().text(), "Layout")
+        second.close()
 
 
 if __name__ == "__main__":
