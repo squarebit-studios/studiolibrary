@@ -1,4 +1,5 @@
 # Copyright 2020 by Kurt Rathjen. All Rights Reserved.
+# Modified by Squarebit Studios. See SQUAREBIT_CHANGELOG.md at the repository root.
 #
 # This library is free software: you can redistribute it and/or modify it 
 # under the terms of the GNU Lesser General Public License as published by 
@@ -91,9 +92,11 @@ class LibraryWindow(QtWidgets.QWidget):
         "filterByMenu": {
             "Folder": False
         },
+        # Squarebit: the Modern look (widgets/themesmenu.py) by default.
         "theme": {
-            "accentColor": "rgb(60, 160, 210)",
-            "backgroundColor": "rgb(50, 50, 60)",
+            "look": "Modern",
+            "accentColor": "rgb(77, 155, 224)",
+            "backgroundColor": "rgb(36, 36, 36)",
         }
     }
 
@@ -1139,6 +1142,16 @@ class LibraryWindow(QtWidgets.QWidget):
 
         self.saveSettings()
 
+    def showPreferences(self, section=None):
+        """
+        Show the Preferences window: every setting, by section.
+
+        :type section: str or None
+        :rtype: studiolibrary.widgets.PreferencesWidget
+        """
+        return studiolibrary.widgets.showPreferences(
+            libraryWindow=self, section=section)
+
     def showSettingDialog(self):
         """Show the settings dialog."""
         accentColor = self.theme().accentColor().toString()
@@ -1230,8 +1243,10 @@ class LibraryWindow(QtWidgets.QWidget):
         action.setIcon(icon)
 
         menu.addSeparator()
-        action = menu.addAction("Settings")
-        action.triggered.connect(self.showSettingDialog)
+        # Squarebit: every setting in one window (widgets/preferenceswidget.py).
+        action = menu.addAction("Preferences...")
+        action.setShortcut(QtGui.QKeySequence("Ctrl+,"))
+        action.triggered.connect(self.showPreferences)
 
         menu.addSeparator()
 

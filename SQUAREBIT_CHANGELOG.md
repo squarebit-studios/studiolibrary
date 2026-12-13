@@ -12,6 +12,42 @@ copyright.
 
 Add an entry here with every change.
 
+## 2026-12-13
+
+### Added
+- **Modern look**, now the default, after nxt_editor's and the Squarebit
+  tools': dark greys with one accent color, Roboto, rounded fields and
+  buttons, slim scroll bars, and a top bar in the window's color instead of
+  a band of accent. **Look > Classic** in Preferences brings back the
+  original look.
+  - New: `src/studiolibrary/resource/css/modern.css`, a layer read after
+    `default.css`.
+  - New: the Roboto fonts in `src/studiolibrary/resource/fonts/`, under
+    the Apache License 2.0 (`Roboto-LICENSE.txt`).
+  - `src/studiolibrary/widgets/themesmenu.py`: `Theme` has a look
+    (`look()`, `setLook()`) and shades the Modern look's fields, buttons and
+    borders from the background color. Colors still at one look's defaults
+    change with the look; colors the user chose are kept. Settings saved
+    before there were looks open in the Modern look.
+  - `src/studiolibrary/librarywindow.py`: the default theme settings are
+    the Modern look's.
+- **Preferences window** (**Settings menu > Preferences...**, Ctrl+,),
+  laid out like nxt_editor's: sections on the left, each setting with what
+  it does and a Reset, and a search across all of them. Changes apply
+  straight away. It has sections for Look, Library, Layout, Items,
+  Advanced and USD. It replaces the Settings menu's old **Settings**
+  dialog, whose method (`showSettingDialog`) is kept.
+  - New: `src/studiolibrary/preferences.py`, the registry. Tools add
+    sections with `preferences.register()`. Settings a window owns are read
+    and set through it; others are kept in `Preferences.json` beside the
+    window settings.
+  - New: `src/studiolibrary/widgets/preferenceswidget.py`, the window.
+  - New: `src/studiolibraryusd/usdpreferences.py`, the USD section: Target
+    Rig, usdRig Python, and Convert In This Application. The environment
+    variables still win over them (`src/studiolibraryusd/export.py`).
+  - New: `src/studiolibrary/tests/test_preferences.py`.
+  - `src/studiolibrary/widgets/__init__.py`: exports the new window.
+
 ## 2026-12-10
 
 ### Added

@@ -1,4 +1,5 @@
 # Copyright 2020 by Kurt Rathjen. All Rights Reserved.
+# Modified by Squarebit Studios. See SQUAREBIT_CHANGELOG.md at the repository root.
 #
 # This library is free software: you can redistribute it and/or modify it 
 # under the terms of the GNU Lesser General Public License as published by 
@@ -251,6 +252,16 @@ def showThemesMenu(parent=None, themes=None):
     return theme
 
 
+def _mix(a, b, amount):
+    """The color `amount` of the way from `a` to `b`, keeping a's alpha."""
+    return studioqt.Color(
+        int(round(a.red() + (b.red() - a.red()) * amount)),
+        int(round(a.green() + (b.green() - a.green()) * amount)),
+        int(round(a.blue() + (b.blue() - a.blue()) * amount)),
+        a.alpha(),
+    )
+
+
 class Theme(QtCore.QObject):
 
     updated = QtCore.Signal()
@@ -261,17 +272,87 @@ class Theme(QtCore.QObject):
     DEFAULT_ACCENT_COLOR = QtGui.QColor(30, 145, 245)
     DEFAULT_BACKGROUND_COLOR = QtGui.QColor(50, 50, 60)
 
+    # Squarebit: the Modern look, after nxt_editor's and the Squarebit
+    # tools': dark greys with one accent, Roboto, rounded inputs. It is a
+    # layer over the Classic stylesheet (resource/css/modern.css).
+    LOOK_MODERN = "Modern"
+    LOOK_CLASSIC = "Classic"
+    LOOKS = (LOOK_MODERN, LOOK_CLASSIC)
+    DEFAULT_LOOK = LOOK_MODERN
+
+    MODERN_ACCENT_COLOR = QtGui.QColor(77, 155, 224)
+    MODERN_BACKGROUND_COLOR = QtGui.QColor(36, 36, 36)
+
     def __init__(self):
         QtCore.QObject.__init__(self)
 
         self._dpi = 1
 
         self._name = "Default"
+        self._look = self.DEFAULT_LOOK
         self._accentColor = None
         self._backgroundColor = None
 
-        self.setAccentColor(self.DEFAULT_ACCENT_COLOR)
-        self.setBackgroundColor(self.DEFAULT_BACKGROUND_COLOR)
+        accent, background = self.defaultColors(self._look)
+        self.setAccentColor(accent)
+        self.setBackgroundColor(background)
+
+    @classmethod
+    def defaultColors(cls, look):
+        """
+        The (accent, background) colors a look starts with.
+
+        :type look: str
+        :rtype: (QtGui.QColor, QtGui.QColor)
+        """
+        if look == cls.LOOK_CLASSIC:
+            return cls.DEFAULT_ACCENT_COLOR, cls.DEFAULT_BACKGROUND_COLOR
+        return cls.MODERN_ACCENT_COLOR, cls.MODERN_BACKGROUND_COLOR
+
+    # The Classic defaults: the Theme's, and the library window's.
+    CLASSIC_DEFAULTS = (
+        (QtGui.QColor(30, 145, 245), QtGui.QColor(50, 50, 60)),
+        (QtGui.QColor(60, 160, 210), QtGui.QColor(50, 50, 60)),
+    )
+
+    @classmethod
+    def _classicRgbs(cls, index):
+        return [pair[index].rgb() for pair in cls.CLASSIC_DEFAULTS]
+
+    def look(self):
+        """
+        Return the look: Theme.LOOK_MODERN or Theme.LOOK_CLASSIC.
+
+        :rtype: str
+        """
+        return self._look
+
+    def isModern(self):
+        return self._look == self.LOOK_MODERN
+
+    def setLook(self, look):
+        """
+        Set the look. Colors still at the old look's defaults change to
+        the new look's; colors the user chose are kept.
+
+        :type look: str
+        """
+        if look not in self.LOOKS:
+            look = self.DEFAULT_LOOK
+        if look == self._look:
+            return
+
+        oldAccent, oldBackground = self.defaultColors(self._look)
+        newAccent, newBackground = self.defaultColors(look)
+        self._look = look
+
+        if self.accentColor() is not None and \
+                self.accentColor().rgb() == oldAccent.rgb():
+            self._accentColor = studioqt.Color.fromColor(newAccent)
+        if self.backgroundColor() is not None and \
+                self.backgroundColor().rgb() == oldBackground.rgb():
+            self._backgroundColor = studioqt.Color.fromColor(newBackground)
+        self.updated.emit()
 
     def settings(self):
         """
@@ -282,6 +363,7 @@ class Theme(QtCore.QObject):
         settings = {}
 
         settings["name"] = self.name()
+        settings["look"] = self.look()
 
         accentColor = self.accentColor()
         settings["accentColor"] = accentColor.toString()
@@ -301,6 +383,11 @@ class Theme(QtCore.QObject):
         name = settings.get("name")
         self.setName(name)
 
+        look = settings.get("look") or self.DEFAULT_LOOK
+        if look not in self.LOOKS:
+            look = self.DEFAULT_LOOK
+        self._look = look
+
         color = settings.get("accentColor")
         if color:
             color = studioqt.Color.fromString(color)
@@ -310,6 +397,17 @@ class Theme(QtCore.QObject):
         if color:
             color = studioqt.Color.fromString(color)
             self.setBackgroundColor(color)
+
+        # Settings saved before there were looks carry the Classic colors;
+        # in the Modern look, those still at a Classic default become the
+        # Modern ones.
+        if self.isModern():
+            accent, background = self.defaultColors(self.LOOK_MODERN)
+            if self.accentColor().rgb() in self._classicRgbs(0):
+                self._accentColor = studioqt.Color.fromColor(accent)
+            if self.backgroundColor().rgb() in self._classicRgbs(1):
+                self._backgroundColor = studioqt.Color.fromColor(background)
+            self.updated.emit()
 
     def dpi(self):
         """
@@ -412,6 +510,8 @@ class Theme(QtCore.QObject):
 
         :rtype: studioqt.Color 
         """
+        if self.isModern():
+            return self.raisedColor()
         if self.isDark():
             return studioqt.Color(255, 255, 255, 20)
         else:
@@ -423,7 +523,46 @@ class Theme(QtCore.QObject):
 
         :rtype: studioqt.Color 
         """
+        if self.isModern():
+            return self.hoverColor()
         return studioqt.Color(255, 255, 255, 60)
+
+    # -- the Modern look's surfaces, from the background color ---------------
+
+    def _towardsText(self, amount):
+        """The background moved `amount` of the way to the text color."""
+        if self.isDark():
+            target = studioqt.Color(255, 255, 255)
+        else:
+            target = studioqt.Color(0, 0, 0)
+        return _mix(studioqt.Color.fromColor(self.backgroundColor()),
+                    target, amount)
+
+    def raisedColor(self):
+        """Buttons, headers and items: a step up from the background."""
+        return self._towardsText(0.035)
+
+    def inputColor(self):
+        """Inside fields, lists and trees: a step down."""
+        return _mix(studioqt.Color.fromColor(self.backgroundColor()),
+                    studioqt.Color(0, 0, 0), 0.2)
+
+    def hoverColor(self):
+        return self._towardsText(0.07)
+
+    def pressedColor(self):
+        return self._towardsText(0.11)
+
+    def borderColor(self):
+        return self._towardsText(0.06)
+
+    def borderStrongColor(self):
+        return self._towardsText(0.14)
+
+    def accentDimColor(self):
+        """The accent, quiet: selections in lists and menus."""
+        return _mix(studioqt.Color.fromColor(self.accentColor()),
+                    studioqt.Color.fromColor(self.backgroundColor()), 0.45)
 
     def accentColor(self):
         """
@@ -628,6 +767,28 @@ class Theme(QtCore.QObject):
             "ITEM_BACKGROUND_SELECTED_COLOR": accentColor.toString(),
         }
 
+        # The Modern look's tokens (resource/css/modern.css).
+        if self.isDark():
+            text, dim, faint = ((230, 230, 230), (166, 166, 166),
+                                (110, 110, 110))
+        else:
+            text, dim, faint = ((25, 25, 25), (90, 90, 90), (150, 150, 150))
+        options.update({
+            "SL_FONT_FAMILY": "Roboto",
+            "SL_BASE": backgroundColor.toString(),
+            "SL_RAISED": self.raisedColor().toString(),
+            "SL_INPUT": self.inputColor().toString(),
+            "SL_HOVER": self.hoverColor().toString(),
+            "SL_PRESSED": self.pressedColor().toString(),
+            "SL_BORDER_STRONG": self.borderStrongColor().toString(),
+            "SL_BORDER": self.borderColor().toString(),
+            "SL_TEXT_FAINT": "rgb(%d, %d, %d)" % faint,
+            "SL_TEXT_DIM": "rgb(%d, %d, %d)" % dim,
+            "SL_TEXT": "rgb(%d, %d, %d)" % text,
+            "SL_ACCENT_DIM": self.accentDimColor().toString(),
+            "SL_ACCENT": accentColor.toString(),
+        })
+
         return options
 
     def styleSheet(self):
@@ -638,8 +799,12 @@ class Theme(QtCore.QObject):
         """
         options = self.options()
         path = studiolibrary.resource.get("css", "default.css")
-        styleSheet = studioqt.StyleSheet.fromPath(path, options=options, dpi=self.dpi())
-        return styleSheet.data()
+        data = studioqt.StyleSheet.read(path)
+        if self.isModern():
+            path = studiolibrary.resource.get("css", "modern.css")
+            data += "\n" + studioqt.StyleSheet.read(path)
+        return studioqt.StyleSheet.format(data, options=options,
+                                          dpi=self.dpi())
 
 
 def example():

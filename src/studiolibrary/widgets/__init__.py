@@ -1,4 +1,5 @@
 # Copyright 2020 by Kurt Rathjen. All Rights Reserved.
+# Modified by Squarebit Studios. See SQUAREBIT_CHANGELOG.md at the repository root.
 #
 # This library is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Lesser General Public License as published by
@@ -35,3 +36,4 @@ from .iconpicker import IconPickerAction, IconPickerWidget
 from .colorpicker import ColorPickerAction, ColorPickerWidget
 from .sequencewidget import ImageSequenceWidget
 from .formwidget import FormWidget, FormDialog
+from .preferenceswidget import PreferencesWidget, showPreferences

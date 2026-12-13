@@ -31,6 +31,7 @@ from studiolibrarymaya import poseitem
 from studiolibrarymaya import baseloadwidget
 
 from studiolibraryusd import export
+from studiolibraryusd import usdpreferences  # noqa: F401  Preferences > USD
 
 
 logger = logging.getLogger(__name__)

@@ -1,0 +1,659 @@
+/*
+ Squarebit Studios: the Modern look.
+
+ A layer read after default.css that wins where both say something,
+ after nxt_editor's modern look and the Squarebit tools': dark greys
+ with one accent color, Roboto, rounded inputs and quiet borders.
+ The upper-case names starting "SL" are values from Theme.options()
+ in widgets/themesmenu.py.
+
+ Only one "px" value per line: the dpi scaling in studioqt.StyleSheet
+ scales the first on each line.
+*/
+
+/* -- base ----------------------------------------------------------------- */
+
+QWidget {
+    font-family: "SL_FONT_FAMILY";
+    font-size: 13px;
+    color: SL_TEXT;
+    selection-background-color: SL_ACCENT_DIM;
+    selection-color: SL_TEXT;
+}
+
+QFrame {
+    background-color: SL_BASE;
+}
+
+QWidget:disabled {
+    color: SL_TEXT_FAINT;
+}
+
+QToolTip {
+    color: SL_TEXT;
+    background-color: SL_RAISED;
+    border: 1px solid SL_BORDER_STRONG;
+    padding: 4px 6px;
+    margin: 0px;
+}
+
+/* -- the top bar: the window's own color, not a band of accent ------------ */
+
+MenuBarWidget,
+MenuBarWidget QToolButton {
+    color: SL_TEXT;
+    background-color: SL_BASE;
+}
+
+MenuBarWidget {
+    border-bottom: 1px solid SL_BORDER;
+    spacing: 4px;
+}
+
+MenuBarWidget QToolButton {
+    min-height: 30px;
+    max-height: 30px;
+    min-width: 30px;
+    max-width: 30px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    qproperty-iconSize: 22px;
+}
+
+MenuBarWidget QToolButton:hover {
+    background-color: SL_HOVER;
+    border: 1px solid SL_BORDER;
+}
+
+MenuBarWidget QToolButton:pressed {
+    background-color: SL_PRESSED;
+}
+
+/* The search field sits in the top bar as a rounded input. */
+SearchWidget,
+SearchWidget QLabel {
+    font-size: 14px;
+    color: SL_TEXT;
+    padding-top: 0px;
+    selection-color: SL_TEXT;
+    selection-background-color: SL_ACCENT_DIM;
+}
+
+SearchWidget {
+    background-color: SL_INPUT;
+    border: 1px solid SL_BORDER;
+    border-radius: 6px;
+    padding-left: 4px;
+    margin: 4px 6px;
+    min-height: 26px;
+}
+
+SearchWidget:hover {
+    border: 1px solid SL_BORDER_STRONG;
+}
+
+SearchWidget[hasText=true] {
+    background-color: SL_INPUT;
+    border: 1px solid SL_BORDER_STRONG;
+}
+
+SearchWidget:focus {
+    background-color: SL_INPUT;
+    border: 1px solid SL_ACCENT;
+    selection-color: SL_TEXT;
+    selection-background-color: SL_ACCENT_DIM;
+}
+
+SearchWidget QLabel {
+    border: 0px;
+    color: SL_TEXT_DIM;
+    background-color: transparent;
+}
+
+SearchWidget QPushButton,
+SearchWidget QPushButton:hover {
+    color: SL_TEXT_DIM;
+    background-color: transparent;
+    qproperty-iconSize: 18px;
+}
+
+/* -- push buttons ------------------------------------------------------------ */
+
+QPushButton {
+    color: SL_TEXT;
+    background-color: SL_RAISED;
+    border: 1px solid SL_BORDER_STRONG;
+    border-radius: 6px;
+    padding: 4px 12px;
+    min-height: 18px;
+}
+
+QPushButton:hover {
+    background-color: SL_HOVER;
+}
+
+QPushButton:pressed {
+    background-color: SL_PRESSED;
+}
+
+QPushButton:disabled {
+    color: SL_TEXT_FAINT;
+    background-color: SL_BASE;
+    border: 1px solid SL_BORDER;
+}
+
+QPushButton#acceptButton,
+FormDialog #acceptButton,
+BaseLoadWidget #acceptButton {
+    font-weight: bold;
+    color: rgb(255, 255, 255);
+    background-color: SL_ACCENT;
+    border: 1px solid SL_ACCENT;
+    border-radius: 6px;
+}
+
+BaseSaveWidget #acceptButton,
+BaseLoadWidget #acceptButton {
+    min-height: 30px;
+    max-height: 30px;
+    min-width: 96px;
+}
+
+PreferencesWidget QPushButton {
+    min-height: 22px;
+    max-height: 26px;
+    min-width: 0px;
+    padding: 2px 10px;
+}
+
+PreferencesWidget #acceptButton {
+    min-width: 88px;
+    min-height: 22px;
+}
+
+QPushButton#acceptButton:hover,
+FormDialog #acceptButton:hover {
+    border: 1px solid SL_TEXT_DIM;
+}
+
+QPushButton#acceptButton:pressed,
+FormDialog #acceptButton:pressed {
+    background-color: SL_ACCENT_DIM;
+}
+
+#rejectButton,
+FormDialog #rejectButton {
+    color: SL_TEXT;
+    background-color: SL_RAISED;
+    border: 1px solid SL_BORDER_STRONG;
+    border-radius: 6px;
+}
+
+#rejectButton:hover,
+FormDialog #rejectButton:hover {
+    background-color: SL_HOVER;
+}
+
+/* -- inputs: sunk, rounded, the accent on focus ------------------------------ */
+
+QSpinBox,
+QLineEdit,
+QComboBox,
+QTextEdit,
+QPlainTextEdit {
+    color: SL_TEXT;
+    background-color: SL_INPUT;
+    border: 1px solid SL_BORDER;
+    border-radius: 6px;
+    padding: 0px 6px;
+    selection-color: SL_TEXT;
+    selection-background-color: SL_ACCENT_DIM;
+}
+
+QSpinBox,
+QLineEdit,
+QComboBox {
+    min-height: 24px;
+}
+
+QSpinBox:hover,
+QLineEdit:hover,
+QComboBox:hover,
+QTextEdit:hover,
+QPlainTextEdit:hover,
+FormWidget QPlainTextEdit:hover {
+    background-color: SL_INPUT;
+    border: 1px solid SL_BORDER_STRONG;
+}
+
+QSpinBox:focus,
+QLineEdit:focus,
+QComboBox:focus,
+QTextEdit:focus,
+QPlainTextEdit:focus {
+    background-color: SL_INPUT;
+    border: 1px solid SL_ACCENT;
+}
+
+QComboBox::drop-down {
+    padding-top: 0px;
+    padding-right: 4px;
+    background-color: transparent;
+}
+
+QComboBox QAbstractItemView {
+    color: SL_TEXT;
+    background-color: SL_RAISED;
+    border: 1px solid SL_BORDER_STRONG;
+    selection-color: SL_TEXT;
+    selection-background-color: SL_ACCENT_DIM;
+    outline: none;
+}
+
+QComboBox QAbstractItemView::item {
+    min-height: 22px;
+}
+
+/* -- lists and trees ------------------------------------------------------------ */
+
+QTreeView,
+QListView {
+    color: SL_TEXT;
+    background-color: SL_BASE;
+}
+
+QTreeView::item,
+QTreeView::branch {
+    height: 24px;
+    background-color: SL_BASE;
+}
+
+QListView::item:hover,
+QTreeView::branch:hover,
+QTreeView::item:hover {
+    background-color: SL_HOVER;
+}
+
+QTreeView::branch:selected,
+QTreeView::item:selected,
+QTreeView::item:selected:active,
+QListView::item:selected,
+QListView::item:selected:active {
+    color: SL_TEXT;
+    background-color: SL_ACCENT_DIM;
+}
+
+QHeaderView::section {
+    color: SL_TEXT_DIM;
+    background-color: SL_RAISED;
+    border: 0px;
+    border-right: 1px solid SL_BORDER;
+    border-bottom: 1px solid SL_BORDER;
+    padding: 4px;
+}
+
+/* The panel titles ("Folders", the item type) above the sidebar and the
+   preview. */
+QFrame#headerFrame,
+QFrame#headerFrame > QWidget {
+    color: SL_TEXT;
+    background-color: SL_BASE;
+}
+
+#titleWidget #titleButton,
+#titleWidget #menuButton {
+    color: SL_TEXT;
+    font-weight: bold;
+    background-color: transparent;
+    border: 0px;
+}
+
+#titleWidget #titleButton:hover,
+#titleWidget #menuButton:hover {
+    color: SL_TEXT;
+    background-color: SL_HOVER;
+    border-radius: 4px;
+}
+
+SidebarWidget #titleWidget LineEdit,
+#titleWidget LineEdit {
+    background-color: SL_INPUT;
+    border: 1px solid SL_BORDER;
+    border-radius: 6px;
+}
+
+/* -- menus: square windows, rounded rows ------------------------------------- */
+
+QMenu,
+QMenu QWidget {
+    font-size: 13px;
+    color: SL_TEXT;
+    background-color: SL_RAISED;
+}
+
+QMenu {
+    border: 1px solid SL_BORDER_STRONG;
+    padding: 4px;
+}
+
+QMenu::item {
+    color: SL_TEXT;
+    padding: 5px 22px 5px 8px;
+    border: 0px;
+    border-radius: 4px;
+    background-color: transparent;
+}
+
+QMenu::item:selected {
+    color: SL_TEXT;
+    background-color: SL_ACCENT_DIM;
+}
+
+QMenu::item:disabled {
+    color: SL_TEXT_FAINT;
+}
+
+QMenu::item:selected:disabled {
+    color: SL_TEXT_FAINT;
+    background-color: SL_HOVER;
+}
+
+QMenu::separator {
+    height: 1px;
+    margin: 4px 6px;
+    background-color: SL_BORDER_STRONG;
+}
+
+SeparatorWidgetAction Line {
+    background-color: SL_BORDER_STRONG;
+}
+
+SeparatorWidgetAction QLabel {
+    color: SL_TEXT_FAINT;
+}
+
+#filterByAction:hover {
+    background-color: SL_ACCENT_DIM;
+}
+
+/* -- scroll bars: slim and rounded ----------------------------------------- */
+
+QScrollBar:vertical {
+    width: 10px;
+    margin: 0px;
+    background-color: transparent;
+}
+
+QScrollBar:horizontal {
+    height: 10px;
+    margin: 0px;
+    background-color: transparent;
+}
+
+QScrollBar::handle:vertical,
+QScrollBar::handle:horizontal {
+    background-color: SL_BORDER_STRONG;
+    border-radius: 4px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    min-height: 24px;
+}
+
+QScrollBar::handle:horizontal {
+    min-width: 24px;
+}
+
+QScrollBar::handle:vertical:hover,
+QScrollBar::handle:horizontal:hover {
+    background-color: SL_TEXT_FAINT;
+}
+
+QScrollBar::add-line,
+QScrollBar::sub-line {
+    width: 0px;
+    height: 0px;
+}
+
+QScrollBar::add-page,
+QScrollBar::sub-page {
+    background-color: transparent;
+}
+
+/* -- splitters: no line, a soft fill under the mouse ---------------------------- */
+
+QSplitter {
+    background-color: SL_BASE;
+}
+
+QSplitter::handle {
+    background-color: SL_BORDER;
+}
+
+QSplitter::handle:hover {
+    background-color: SL_ACCENT_DIM;
+}
+
+/* -- sliders -------------------------------------------------------------- */
+
+QSlider::groove:horizontal {
+    height: 4px;
+    border-radius: 2px;
+    background-color: SL_BORDER_STRONG;
+}
+
+QSlider::add-page:horizontal {
+    border-radius: 2px;
+    background-color: SL_BORDER_STRONG;
+}
+
+QSlider::sub-page:horizontal {
+    border: 0px;
+    border-radius: 2px;
+    background-color: SL_ACCENT;
+}
+
+QSlider::handle:horizontal {
+    width: 12px;
+    margin: -5px 0px;
+    border-radius: 6px;
+    background-color: SL_TEXT;
+}
+
+/* -- the item panel (preview, save and load forms) -------------------------- */
+
+PreviewFrame QWidget,
+PreviewFrame QPushButton {
+    color: SL_TEXT;
+}
+
+GroupBoxWidget #title {
+    color: SL_TEXT_DIM;
+    font-weight: bold;
+    background-color: SL_RAISED;
+    border: 0px;
+    border-radius: 4px;
+    padding-left: 4px;
+}
+
+GroupBoxWidget #title:hover {
+    color: SL_TEXT;
+    background-color: SL_HOVER;
+}
+
+FieldWidget #label {
+    color: SL_TEXT_DIM;
+}
+
+FieldWidget[error=true] #label {
+    color: rgb(224, 112, 112);
+}
+
+#errorLabel {
+    color: rgb(224, 112, 112);
+}
+
+ButtonGroupFieldWidget QPushButton {
+    border-radius: 0px;
+}
+
+ButtonGroupFieldWidget QPushButton:checked {
+    color: rgb(255, 255, 255);
+    background-color: SL_ACCENT;
+    border: 1px solid SL_ACCENT;
+}
+
+ButtonGroupFieldWidget QPushButton[first=true] {
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+
+ButtonGroupFieldWidget QPushButton[last=true] {
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+/* -- dialogs ---------------------------------------------------------------- */
+
+FormDialog,
+#messageBoxFrame,
+#messageBoxHeaderFrame {
+    background-color: SL_BASE;
+}
+
+FormDialog #title,
+#messageBox #messageBoxTitle QLabel {
+    color: SL_TEXT;
+    font-weight: bold;
+}
+
+FormDialog #description {
+    color: SL_TEXT_DIM;
+}
+
+#messageBox QPushButton {
+    color: SL_TEXT;
+    background-color: SL_RAISED;
+    border: 1px solid SL_BORDER_STRONG;
+    border-radius: 6px;
+}
+
+#messageBox QPushButton:focus,
+#messageBox QPushButton:hover {
+    background-color: SL_HOVER;
+    border: 1px solid SL_ACCENT;
+}
+
+/* -- the status bar and toasts ------------------------------------------------- */
+
+StatusWidget {
+    color: SL_TEXT_DIM;
+    background-color: SL_BASE;
+    border-top: 1px solid SL_BORDER;
+}
+
+StatusWidget QLabel {
+    color: SL_TEXT_DIM;
+}
+
+StatusWidget[status="error"],
+StatusWidget[status="error"] QLabel {
+    color: rgb(255, 255, 255);
+    background-color: rgb(176, 64, 64);
+}
+
+StatusWidget[status="warning"],
+StatusWidget[status="warning"] QLabel {
+    color: rgb(20, 20, 20);
+    background-color: rgb(224, 176, 80);
+}
+
+ToastWidget {
+    font-weight: bold;
+    font-size: 20px;
+    color: SL_TEXT;
+    border-radius: 8px;
+    border: 1px solid SL_BORDER_STRONG;
+    background-color: SL_RAISED;
+}
+
+/* -- the Preferences window (widgets/preferenceswidget.py) -------------------- */
+
+PreferencesWidget,
+PreferencesWidget QScrollArea,
+PreferencesWidget #page {
+    background-color: SL_BASE;
+}
+
+PreferencesWidget #sections {
+    background-color: SL_BASE;
+    border: 0px;
+    border-right: 1px solid SL_BORDER;
+}
+
+PreferencesWidget #sections::item {
+    color: SL_TEXT_DIM;
+    background-color: transparent;
+    height: 30px;
+    padding-left: 10px;
+    border-radius: 6px;
+    margin: 1px 6px;
+}
+
+PreferencesWidget #sections::item:hover {
+    background-color: SL_HOVER;
+}
+
+PreferencesWidget #sections::item:selected {
+    color: SL_TEXT;
+    background-color: SL_ACCENT_DIM;
+}
+
+PreferencesWidget #sectionTitle {
+    font-size: 18px;
+    font-weight: bold;
+    color: SL_TEXT;
+    background-color: transparent;
+}
+
+PreferenceRow {
+    background-color: SL_RAISED;
+    border: 1px solid SL_BORDER;
+    border-radius: 8px;
+}
+
+PreferenceRow QLabel {
+    background-color: transparent;
+}
+
+PreferenceRow #title {
+    font-weight: bold;
+    color: SL_TEXT;
+}
+
+PreferenceRow #about {
+    color: SL_TEXT_DIM;
+}
+
+PreferenceRow #resetButton {
+    color: SL_TEXT_DIM;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 2px 8px;
+}
+
+PreferenceRow #resetButton:hover {
+    color: SL_TEXT;
+    background-color: SL_HOVER;
+    border: 1px solid SL_BORDER_STRONG;
+}
+
+PreferenceRow QCheckBox {
+    background-color: transparent;
+}
+
+#noMatches {
+    color: SL_TEXT_FAINT;
+}
