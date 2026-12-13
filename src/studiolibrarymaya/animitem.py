@@ -209,9 +209,11 @@ class AnimItem(baseitem.BaseItem):
             },
             {
                 "name": "overwrite",
+                "title": "Overwrite without asking",
                 "type": "bool",
                 "default": False,
                 "persistent": True,
+                "inline": True,
                 "label": {
                     "visible": False
                 }

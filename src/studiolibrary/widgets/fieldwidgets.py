@@ -1,4 +1,5 @@
 # Copyright 2020 by Kurt Rathjen. All Rights Reserved.
+# Modified by Squarebit Studios. See SQUAREBIT_CHANGELOG.md at the repository root.
 #
 # This library is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Lesser General Public License as published by
@@ -872,7 +873,9 @@ class BoolFieldWidget(FieldWidget):
         inline = self.data().get("inline")
         if inline:
             self.label().setText("")
-            self.widget().setText(text)
+            # An empty label name hides the label, not the check box's
+            # own text: keep the field's title there.
+            self.widget().setText(text or self.title())
         else:
             super(BoolFieldWidget, self).setText(text)
 

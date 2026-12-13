@@ -289,6 +289,55 @@ QComboBox QAbstractItemView::item {
     min-height: 22px;
 }
 
+/* -- form fields: default.css makes them pale yellow with dark text ----- */
+
+FormWidget QLineEdit,
+FormWidget QTextEdit,
+FormWidget QPlainTextEdit,
+FormWidget QComboBox {
+    color: SL_TEXT;
+    border: 1px solid SL_BORDER;
+    border-radius: 6px;
+    background-color: SL_INPUT;
+}
+
+FormWidget QLineEdit:hover,
+FormWidget QTextEdit:hover,
+FormWidget QPlainTextEdit:hover,
+FormWidget QComboBox:hover {
+    border: 1px solid SL_BORDER_STRONG;
+    background-color: SL_INPUT;
+}
+
+FormWidget QLineEdit:focus,
+FormWidget QTextEdit:focus,
+FormWidget QPlainTextEdit:focus,
+FormWidget QComboBox:focus {
+    border: 1px solid SL_ACCENT;
+    background-color: SL_INPUT;
+}
+
+FormWidget QLineEdit:disabled,
+FormWidget QTextEdit:disabled,
+FormWidget QPlainTextEdit:disabled {
+    color: SL_TEXT_FAINT;
+    border: 1px solid SL_BORDER;
+    background-color: SL_BASE;
+}
+
+FieldWidget[error=true] QLineEdit,
+FieldWidget[error=true] QTextEdit {
+    color: SL_TEXT;
+    border: 1px solid rgb(224, 112, 112);
+    background-color: rgba(224, 112, 112, 40);
+}
+
+BaseSaveWidget ImageSequenceWidget {
+    border: 1px solid SL_BORDER;
+    border-radius: 6px;
+    background-color: SL_INPUT;
+}
+
 /* -- check boxes: a box you can see, filled with the accent when on ------ */
 
 QCheckBox::indicator {
@@ -297,6 +346,11 @@ QCheckBox::indicator {
     border: 1px solid SL_BORDER_STRONG;
     border-radius: 3px;
     background-color: SL_INPUT;
+    image: none;
+}
+
+/* default.css draws a faint tick on an unchecked box. */
+QCheckBox::indicator:unchecked {
     image: none;
 }
 
@@ -310,7 +364,8 @@ QCheckBox::indicator:checked {
     image: url("RESOURCE_DIRNAME/icons/check_box_checked_white.png");
 }
 
-QCheckBox::indicator:disabled {
+QCheckBox::indicator:disabled,
+QCheckBox::indicator:unchecked:disabled {
     border: 1px solid SL_BORDER;
     background-color: SL_BASE;
     image: none;

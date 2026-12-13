@@ -37,6 +37,15 @@ Add an entry here with every change.
     settings are now "Interface Size" and "Thumbnail Size".
   - `src/studiolibrary/preferences.py`: preferences can have `confirm`
     and `validate`.
+- From a check in Maya 2027 with its interface:
+  - Modern: the save and load forms' fields use the Modern input colors
+    instead of default.css's pale yellow, and unchecked boxes are empty
+    boxes instead of default.css's faint tick.
+  - `src/studiolibrary/widgets/fieldwidgets.py`: a check box whose label
+    name is empty keeps its title as its own text, so the Animation item's
+    "Connect" option is labelled.
+  - `src/studiolibrarymaya/animitem.py`: the `overwrite` save option is
+    labelled "Overwrite without asking".
 
 ### Added
 - **Modern look**, now the default, after nxt_editor's and the Squarebit
