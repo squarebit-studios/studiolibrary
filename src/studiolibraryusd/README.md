@@ -79,9 +79,10 @@ The conversion needs USD with splines and tangent algorithms, plus usdRig's
 RigExec schemas, which define the rig's channels. Maya's own USD has no
 RigExec schemas, so Maya runs the conversion in usdRig's Python, through
 `studiolibraryusd/bin/usdpython.bat` (or `usdpython.sh`). It finds usdRig
-at `%USDRIG_ROOT%`, else beside this checkout. Set **Preferences > USD >
-usdRig Python**, or `STUDIO_LIBRARY_USD_PYTHON`, to use another Python. The
-default target rig is **Preferences > USD > Target Rig**. When the running
+at `%USDRIG_ROOT%`, else beside this checkout. Set
+`STUDIO_LIBRARY_USD_PYTHON` to use another Python. The target rig is the
+save form's **Target rig** field, which remembers the last one used; it
+starts at usdRig's biped, or `STUDIO_LIBRARY_USD_TARGET`. When the running
 application's USD has both, the conversion runs in-process
 (`studiolibraryusd/export.py`).
 

@@ -46,6 +46,18 @@ Add an entry here with every change.
     "Connect" option is labelled.
   - `src/studiolibrarymaya/animitem.py`: the `overwrite` save option is
     labelled "Overwrite without asking".
+- Preferences buttons have no text: each is an icon with a tooltip. The
+  icons are new, drawn for this fork (`resource/icons/pref_browse.svg`,
+  `pref_reset.svg`, `pref_reveal.svg`, `pref_restore.svg`), and an ACTION
+  preference names its icon with `icon`. There is no Close button:
+  changes are made straight away, and the window closes from its title
+  bar or with Esc. Every row keeps room for its reset button, so the
+  editors line up.
+- Removed the USD section of Preferences and
+  `src/studiolibraryusd/usdpreferences.py`. The save form's Target rig
+  field already sets, and remembers, the rig; the conversion Python and
+  in-process switch are only `STUDIO_LIBRARY_USD_PYTHON` and
+  `STUDIO_LIBRARY_USD_INPROCESS` now.
 
 ### Added
 - **Modern look**, now the default, after nxt_editor's and the Squarebit

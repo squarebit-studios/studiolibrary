@@ -45,8 +45,6 @@ def configure():
     utils.clearRegisteredItems()
     studiolibrary.registerItems()
 
-    from . import usdpreferences  # noqa: F401  the USD Preferences section
-
 
 def show(usdviewApi=None, path=None):
     """

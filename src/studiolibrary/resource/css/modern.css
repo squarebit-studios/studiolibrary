@@ -166,9 +166,22 @@ PreferencesWidget QPushButton {
     padding: 2px 10px;
 }
 
-PreferencesWidget #acceptButton {
-    min-width: 88px;
-    min-height: 22px;
+/* Icon buttons (Browse, Reset, actions): no text, a tooltip says what
+   they do. */
+PreferencesWidget QToolButton {
+    background-color: SL_RAISED;
+    border: 1px solid SL_BORDER;
+    border-radius: 6px;
+    padding: 0px;
+}
+
+PreferencesWidget QToolButton:hover {
+    background-color: SL_HOVER;
+    border: 1px solid SL_BORDER_STRONG;
+}
+
+PreferencesWidget QToolButton:pressed {
+    background-color: SL_PRESSED;
 }
 
 QPushButton#acceptButton:hover,
@@ -773,15 +786,11 @@ PreferenceRow #about {
 }
 
 PreferenceRow #resetButton {
-    color: SL_TEXT_DIM;
     background-color: transparent;
     border: 1px solid transparent;
-    border-radius: 6px;
-    padding: 2px 8px;
 }
 
 PreferenceRow #resetButton:hover {
-    color: SL_TEXT;
     background-color: SL_HOVER;
     border: 1px solid SL_BORDER_STRONG;
 }

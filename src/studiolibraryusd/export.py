@@ -23,8 +23,7 @@ usdRig's Python instead, through bin/usdpython.bat (or .sh).
 This module imports nothing from pxr at load time, so it is safe to
 import anywhere.
 
-Environment (each wins over its Preferences setting, see
-usdpreferences.py):
+Environment:
     STUDIO_LIBRARY_USD_TARGET     the rig stage to map controls onto
                                   (default: usdRig's biped)
     STUDIO_LIBRARY_USD_PYTHON     a python, or a launcher like
@@ -58,16 +57,6 @@ class ExportError(Exception):
     pass
 
 
-def _preference(key):
-    """A USD preference from Studio Library's Preferences, or None."""
-    try:
-        from studiolibrary import preferences
-        from . import usdpreferences  # noqa: F401  registers the keys
-        return preferences.value(key)
-    except Exception:
-        return None
-
-
 def usdrigRoot():
     """The usdRig checkout: $USDRIG_ROOT, else beside this checkout."""
     root = os.environ.get("USDRIG_ROOT")
@@ -78,7 +67,7 @@ def usdrigRoot():
 
 def defaultTarget():
     """The rig stage exports map onto, or "" when none is found."""
-    target = os.environ.get(TARGET_ENV) or _preference("usd/targetRig")
+    target = os.environ.get(TARGET_ENV)
     if target:
         return target
     path = os.path.join(usdrigRoot(), DEFAULT_TARGET)
@@ -92,8 +81,6 @@ def canConvertInProcess():
     the schemas define, do not exist on the target stage.
     """
     if os.environ.get(INPROCESS_ENV, "1") == "0":
-        return False
-    if _preference("usd/inProcess") is False:
         return False
     try:
         from pxr import Ts, Usd
@@ -109,7 +96,7 @@ def canConvertInProcess():
 
 def pythonCommand():
     """The command that runs usdRig's Python with this package importable."""
-    command = os.environ.get(PYTHON_ENV) or _preference("usd/python")
+    command = os.environ.get(PYTHON_ENV)
     if command:
         return [command]
     if sys.platform == "win32":

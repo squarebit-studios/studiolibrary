@@ -24,6 +24,7 @@ import logging
 
 from studiovendor.Qt import QtCore, QtGui, QtWidgets
 
+import studiolibrary
 from studiolibrary import preferences
 
 
@@ -51,6 +52,22 @@ def _marked(text, words):
         parts.append(out[start:])
         out = "".join(parts)
     return out
+
+
+ICON_BUTTON_SIZE = 26
+
+
+def iconButton(iconName, toolTip, parent=None):
+    """A square button with an icon from resource/icons and a tooltip,
+    and no text."""
+    button = QtWidgets.QToolButton(parent)
+    button.setIcon(QtGui.QIcon(studiolibrary.resource.get("icons", iconName)))
+    button.setIconSize(QtCore.QSize(16, 16))
+    button.setFixedSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE)
+    button.setToolTip(toolTip)
+    button.setAutoRaise(False)
+    button.setCursor(QtCore.Qt.PointingHandCursor)
+    return button
 
 
 class ColorButton(QtWidgets.QPushButton):
@@ -109,7 +126,7 @@ class PathEdit(QtWidgets.QWidget):
         self.edit = QtWidgets.QLineEdit(self)
         self.edit.editingFinished.connect(
             lambda: self.pathChanged.emit(self.edit.text()))
-        browse = QtWidgets.QPushButton("Browse", self)
+        browse = iconButton("pref_browse.svg", "Choose a folder", self)
         browse.setObjectName("browseButton")
         browse.clicked.connect(self._browse)
         layout.addWidget(self.edit, 1)
@@ -174,11 +191,14 @@ class PreferenceRow(QtWidgets.QFrame):
         holder.setFixedWidth(EDITOR_WIDTH)
         layout.addWidget(holder, 0, QtCore.Qt.AlignVCenter)
 
-        self.resetButton = QtWidgets.QPushButton("Reset", self)
+        self.resetButton = iconButton(
+            "pref_reset.svg", "Set back to the default", self)
         self.resetButton.setObjectName("resetButton")
-        self.resetButton.setToolTip("Set back to the default")
         self.resetButton.clicked.connect(self._reset)
-        self.resetButton.setFixedWidth(64)
+        # Keep its space when hidden, so editors line up in every row.
+        policy = self.resetButton.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)
+        self.resetButton.setSizePolicy(policy)
         layout.addWidget(self.resetButton, 0, QtCore.Qt.AlignVCenter)
         if pref.kind == preferences.ACTION:
             self.resetButton.setVisible(False)
@@ -223,7 +243,9 @@ class PreferenceRow(QtWidgets.QFrame):
             editor = ColorButton(self)
             editor.colorChanged.connect(self._changed)
         elif kind == preferences.ACTION:
-            editor = QtWidgets.QPushButton(pref.label, self)
+            editor = iconButton(pref.icon or "pref_reveal.svg",
+                                pref.label, self)
+            editor.setObjectName("actionButton")
             editor.clicked.connect(lambda: self._dialog.run(self.pref))
         else:
             editor = QtWidgets.QLineEdit(self)
@@ -339,15 +361,8 @@ class PreferencesWidget(QtWidgets.QDialog):
         body.addWidget(self.scroll, 1)
         layout.addLayout(body, 1)
 
-        bottom = QtWidgets.QHBoxLayout()
-        bottom.setContentsMargins(12, 8, 12, 12)
-        bottom.addStretch(1)
-        close = QtWidgets.QPushButton("Close", self)
-        close.setObjectName("closeButton")
-        close.setAutoDefault(False)
-        close.clicked.connect(self.accept)
-        bottom.addWidget(close)
-        layout.addLayout(bottom)
+        # No Close button: changes are made straight away, and the
+        # window closes from its title bar or with Esc.
 
         self._timer = QtCore.QTimer(self)
         self._timer.setSingleShot(True)

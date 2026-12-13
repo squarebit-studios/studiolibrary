@@ -48,10 +48,10 @@ BOOL, INT, FLOAT, TEXT, PATH, CHOICE, COLOR, ACTION = (
 Preference = namedtuple("Preference", (
     "key", "section", "label", "kind", "default", "description",
     "choices", "low", "high", "step", "get", "set", "keywords",
-    "fileFilter", "placeholder", "confirm", "validate",
+    "fileFilter", "placeholder", "confirm", "validate", "icon",
 ))
 Preference.__new__.__defaults__ = (
-    (), 0, 100, 1, None, None, "", None, "", "", None)
+    (), 0, 100, 1, None, None, "", None, "", "", None, "")
 
 FILE_NAME = "Preferences.json"
 
@@ -432,12 +432,14 @@ def _registerWindowPreferences():
             "openSettings", ADVANCED, "Show Settings File", ACTION, None,
             "Open the folder that holds your Studio Library settings and "
             "these preferences.",
-            set=lambda w: w.openSettings(), keywords="json folder"),
+            set=lambda w: w.openSettings(), keywords="json folder",
+            icon="pref_reveal.svg"),
         Preference(
             "resetSettings", ADVANCED, "Reset Window Settings", ACTION, None,
             "Put the window's layout, look and view back as they were when "
             "Studio Library was first opened.",
             set=lambda w: w.resetSettings(), keywords="defaults clear",
+            icon="pref_restore.svg",
             confirm="Put the window's layout, look and view back to their "
                     "defaults?"),
     )

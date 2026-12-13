@@ -232,6 +232,26 @@ class WindowTests(_Temp):
         self.assertTrue(row.error.isHidden())
         dialog.close()
 
+    def test_buttons_are_icons_with_tooltips(self):
+        dialog = PreferencesWidget(libraryWindow=self.window)
+        buttons = dialog.findChildren(QtWidgets.QAbstractButton)
+        for button in buttons:
+            if isinstance(button, QtWidgets.QCheckBox):
+                continue
+            # Qt's own: a line edit's clear button, spin box arrows.
+            if isinstance(button.parentWidget(), (
+                    QtWidgets.QLineEdit, QtWidgets.QAbstractSpinBox)):
+                continue
+            if button.objectName() == "colorButton" or \
+                    type(button).__name__ == "ColorButton":
+                continue
+            self.assertEqual(button.text(), "", button.objectName())
+            self.assertTrue(button.toolTip(), button.objectName())
+            self.assertFalse(button.icon().isNull(), button.objectName())
+        self.assertNotIn("USD", [dialog.sections.item(i).text()
+                                 for i in range(dialog.sections.count())])
+        dialog.close()
+
     def test_showing_twice_brings_back_the_same_window(self):
         first = self.window.showPreferences()
         second = self.window.showPreferences("Layout")
