@@ -53,6 +53,12 @@ Add an entry here with every change.
   changes are made straight away, and the window closes from its title
   bar or with Esc. Every row keeps room for its reset button, so the
   editors line up.
+- New: `package.py`, the rez package, released as **2.21.7.1** (upstream
+  2.21.7, then a fourth number for our releases) to the Dropbox rez
+  packages. With the `.dev` ephemeral it uses the checkout at
+  `$SB_DEV_ROOT/studiolibrary`, like the other Squarebit packages, and
+  sets `USDRIG_ROOT` to `$SB_DEV_ROOT/usdRig` when that exists. Before
+  this, a `.dev` launch still loaded the released 2.20.2.
 - Removed the USD section of Preferences and
   `src/studiolibraryusd/usdpreferences.py`. The save form's Target rig
   field already sets, and remembers, the rig; the conversion Python and
