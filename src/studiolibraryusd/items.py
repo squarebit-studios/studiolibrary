@@ -265,7 +265,11 @@ class UsdBaseItem(baseitem.BaseItem):
         item = item or cls()
         widget = cls.SAVE_WIDGET_CLASS(item=item, parent=libraryWindow)
         if libraryWindow:
-            path = libraryWindow.selectedFolderPath() or libraryWindow.path()
+            # Overwriting saves back into the item's own folder.
+            if item.path():
+                path = os.path.dirname(item.path())
+            else:
+                path = libraryWindow.selectedFolderPath() or libraryWindow.path()
             widget.setFolderPath(path)
             widget.setLibraryWindow(libraryWindow)
             libraryWindow.setCreateWidget(widget)

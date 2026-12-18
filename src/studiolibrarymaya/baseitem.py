@@ -79,7 +79,12 @@ class BaseItem(studiolibrary.LibraryItem):
         widget = cls.SAVE_WIDGET_CLASS(item=item, parent=libraryWindow)
 
         if libraryWindow:
-            path = libraryWindow.selectedFolderPath()
+            # Overwriting saves back into the item's own folder. A new item
+            # goes into the selected folder, or the library root.
+            if item.path():
+                path = os.path.dirname(item.path())
+            else:
+                path = libraryWindow.selectedFolderPath() or libraryWindow.path()
 
             widget.setFolderPath(path)
             widget.setLibraryWindow(libraryWindow)

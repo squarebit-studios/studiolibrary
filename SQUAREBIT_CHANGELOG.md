@@ -15,6 +15,12 @@ Add an entry here with every change.
 ## 2026-12-18
 
 ### Fixed
+- **Overwrite saves back into the item's own folder.** It used the folder
+  selected in the sidebar, so with none selected (after a search, or with
+  the item shown from a parent folder) saving failed with "No folder
+  selected". A new item still goes into the selected folder, and Maya items
+  now fall back to the library root as USD items already did
+  (`studiolibrarymaya/baseitem.py`, `studiolibraryusd/items.py`).
 - **Maya crash after capturing a thumbnail:** closing the Capture window
   only hid it, so its Maya model panel stayed alive, often with focus.
   Maya then crashed (in `T3dPort::disableLight`) the next time it redrew
