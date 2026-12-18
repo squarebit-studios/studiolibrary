@@ -14,6 +14,8 @@ Add an entry here with every change.
 
 ## 2026-12-18
 
+Released as rez package **2.21.7.2**.
+
 ### Fixed
 - **Overwrite saves back into the item's own folder.** It used the folder
   selected in the sidebar, so with none selected (after a search, or with

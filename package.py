@@ -21,7 +21,7 @@ like the other Squarebit packages.
 
 name = "studiolibrary"
 
-version = "2.21.7.1"
+version = "2.21.7.2"
 
 requires = ["python-3.11+"]
 
