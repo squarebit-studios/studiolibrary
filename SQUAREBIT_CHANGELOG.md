@@ -12,6 +12,18 @@ copyright.
 
 Add an entry here with every change.
 
+## 2026-12-18
+
+### Fixed
+- **Maya crash after capturing a thumbnail:** closing the Capture window
+  only hid it, so its Maya model panel stayed alive, often with focus.
+  Maya then crashed (in `T3dPort::disableLight`) the next time it redrew
+  or tore down that hidden view: at quit, or straight after the capture
+  when another tool processes events from a log callback, as nxt does.
+  The Capture window now gives focus back to a visible model panel and
+  deletes its own when it is accepted or closed
+  (`mutils/gui/modelpanelwidget.py`, `mutils/gui/thumbnailcapturedialog.py`).
+
 ## 2026-12-13
 
 ### Changed

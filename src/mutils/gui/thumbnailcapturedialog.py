@@ -1,4 +1,5 @@
 # Copyright 2020 by Kurt Rathjen. All Rights Reserved.
+# Modified by Squarebit Studios. See SQUAREBIT_CHANGELOG.md at the repository root.
 #
 # This library is free software: you can redistribute it and/or modify it 
 # under the terms of the GNU Lesser General Public License as published by 
@@ -248,6 +249,11 @@ class ThumbnailCaptureDialog(QtWidgets.QDialog):
         centerPoint = screen.availableGeometry().center()
         geometry.moveCenter(centerPoint)
         self.move(geometry.topLeft())
+
+    def done(self, result):
+        """Delete the model panel when the dialog is accepted or closed."""
+        self._modelPanelWidget.deletePanel()
+        QtWidgets.QDialog.done(self, result)
 
     def capturedPath(self):
         """

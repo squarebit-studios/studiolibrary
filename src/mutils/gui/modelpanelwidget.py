@@ -1,4 +1,5 @@
 # Copyright 2020 by Kurt Rathjen. All Rights Reserved.
+# Modified by Squarebit Studios. See SQUAREBIT_CHANGELOG.md at the repository root.
 #
 # This library is free software: you can redistribute it and/or modify it 
 # under the terms of the GNU Lesser General Public License as published by 
@@ -75,6 +76,26 @@ class ModelPanelWidget(QtWidgets.QWidget):
 
     def name(self):
         return self._modelPanel
+
+    def deletePanel(self):
+        """
+        Delete the Maya model panel, giving focus back to another panel first.
+
+        A model panel left behind in a hidden window crashes Maya the next
+        time it redraws or tears down that view.
+        """
+        panel = self._modelPanel
+        if not panel or not maya.cmds.modelPanel(panel, exists=True):
+            return
+        self._modelPanel = None
+
+        if maya.cmds.getPanel(withFocus=True) == panel:
+            others = [p for p in maya.cmds.getPanel(visiblePanels=True) or []
+                      if p != panel and maya.cmds.getPanel(typeOf=p) == "modelPanel"]
+            if others:
+                maya.cmds.setFocus(others[0])
+
+        maya.cmds.deleteUI(panel, panel=True)
 
     def modelPanel(self):
         ptr = mui.MQtUtil.findControl(self._modelPanel)
